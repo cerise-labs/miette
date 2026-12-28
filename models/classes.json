@@ -1,0 +1,146 @@
+[
+ {
+  "title": "Croissant Baking Class with a Chef",
+  "titles": {},
+  "languages": [
+   "en"
+  ],
+  "provider": "GetYourGuide",
+  "url": "https://www.getyourguide.com/paris-l16/croissant-baking-class-mastering-the-art-with-a-chef-t608730/?partner_id=XZTYJOW&cmp=web-obrador",
+  "hours": 3,
+  "rating": 5,
+  "reviews": 252,
+  "score": 4.9468
+ },
+ {
+  "title": "French Croissant Baking Class with a Chef",
+  "titles": {
+   "es": "Taller de croissants con un chef"
+  },
+  "languages": [
+   "en",
+   "es"
+  ],
+  "provider": "GetYourGuide",
+  "url": "https://www.getyourguide.com/paris-l16/learn-how-to-make-the-french-croissant-with-a-chef--t539729/?partner_id=XZTYJOW&cmp=web-obrador",
+  "hours": 2.5,
+  "rating": 4.9,
+  "reviews": 1192,
+  "score": 4.8902
+ },
+ {
+  "title": "The French \"petit déj\": Croissant/pain au chocolat class in Paris",
+  "titles": {
+   "fr": "Le petit déj : atelier croissants et pains au chocolat"
+  },
+  "languages": [
+   "en",
+   "fr"
+  ],
+  "provider": "GetYourGuide",
+  "url": "https://www.getyourguide.com/paris-l16/the-french-petit-dej-croissantpain-au-chocolat-class-in-paris-t1196372/?partner_id=XZTYJOW&cmp=web-obrador",
+  "hours": 2,
+  "rating": 4.9,
+  "reviews": 141,
+  "score": 4.8298
+ },
+ {
+  "title": "Pastry Chef Small-Group Croissant-Making Class",
+  "titles": {
+   "fr": "Atelier croissants en petit groupe avec un chef pâtissier"
+  },
+  "languages": [
+   "en",
+   "fr"
+  ],
+  "provider": "Viator",
+  "url": "https://www.viator.com/tours/Paris/Bake-your-own-Croissant-in-our-beautiful-Parisian-workshop/d479-239592P2?pid=P00336051&mcid=42383&medium=link&campaign=web-obrador",
+  "rating": 4.8,
+  "reviews": 1138,
+  "score": 4.7923
+ },
+ {
+  "title": "Macaron, Croissant or Pastry Class with a French Chef",
+  "titles": {},
+  "languages": [
+   "en"
+  ],
+  "provider": "GetYourGuide",
+  "url": "https://www.getyourguide.com/paris-l16/hands-on-baking-class-t41964/?partner_id=XZTYJOW&cmp=web-obrador",
+  "rating": 4.8,
+  "reviews": 305,
+  "score": 4.7731
+ },
+ {
+  "title": "Bread and Croissant-Making Class",
+  "titles": {
+   "fr": "Atelier pain et croissants",
+   "es": "Taller de pan y croissants",
+   "ja": "パンとクロワッサン作り教室"
+  },
+  "languages": [
+   "en",
+   "fr",
+   "ja",
+   "es"
+  ],
+  "provider": "GetYourGuide",
+  "url": "https://www.getyourguide.com/paris-l16/bread-making-cooking-class-t29676/?partner_id=XZTYJOW&cmp=web-obrador",
+  "hours": 2,
+  "rating": 4.8,
+  "reviews": 210,
+  "score": 4.7625
+ },
+ {
+  "title": "Paris Croissant Baking Class – Official Emily in Paris",
+  "titles": {},
+  "languages": [
+   "en"
+  ],
+  "provider": "GetYourGuide",
+  "url": "https://www.getyourguide.com/paris-l16/the-official-emily-in-paris-croissant-making-workshop-t943087/?partner_id=XZTYJOW&cmp=web-obrador",
+  "hours": 2.5,
+  "rating": 4.8,
+  "reviews": 100,
+  "score": 4.7308
+ },
+ {
+  "title": "Paris French Bakery Experience Le Marais",
+  "titles": {},
+  "languages": [
+   "en"
+  ],
+  "provider": "Viator",
+  "url": "https://www.viator.com/tours/Paris/Paris-French-Bakery-Experience-Le-Marais/d479-6159P10?pid=P00336051&mcid=42383&medium=link&campaign=web-obrador",
+  "hours": 2,
+  "rating": 4.7,
+  "reviews": 1591,
+  "score": 4.6963
+ },
+ {
+  "title": "French Baking Experience - Bread/Croissant or Macaron Class",
+  "titles": {},
+  "languages": [
+   "en"
+  ],
+  "provider": "GetYourGuide",
+  "url": "https://www.getyourguide.com/paris-l16/authentic-french-baking-experience-in-paris-t649804/?partner_id=XZTYJOW&cmp=web-obrador",
+  "hours": 2,
+  "rating": 4.7,
+  "reviews": 484,
+  "score": 4.6883
+ },
+ {
+  "title": "Paris Baking Experience at a Local French Bakery",
+  "titles": {},
+  "languages": [
+   "en"
+  ],
+  "provider": "GetYourGuide",
+  "url": "https://www.getyourguide.com/paris-l16/paris-baking-experience-at-a-local-french-bakery-t1192481/?partner_id=XZTYJOW&cmp=web-obrador",
+  "hours": 1.5,
+  "rating": 4.7,
+  "reviews": 82,
+  "score": 4.6464
+ }
+]
