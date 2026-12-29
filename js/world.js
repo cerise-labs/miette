@@ -24,6 +24,7 @@ export function worldMat(uLit) {
      else if(kd<8.5){vec2 b=vec2(wp.x*34.,wp.y*46.);float w=sin(b.x)*sin(b.y);cc*=.72+.38*smoothstep(-.6,.7,w)+.12*fbm(vO*20.);hh=w*.5;}
      else if(kd<9.5){float r=floor(vO.z/.62);vec2 b=vec2(vO.x/.95+.37*r,vO.z/.62),q=abs(fract(b)-.5);float g=max(ln(q.x-.5,.007),ln(q.y-.5,.011));cc*=(.92+.14*h31(vec3(floor(b),7.)))*(.86+.26*fbm(vO*6.))*(.93+.13*fbm(vO*40.));cc*=1.-.42*g;hh=-g+.2*fbm(vO*40.);}
      else if(kd<10.5){float r=floor(vO.y/.13);vec2 b=vec2(wp.x/.2+.5*mod(r,2.),vO.y/.13);float g=max(ln(abs(fract(b.x)-.5)-.5,.03),ln(fract(b.y)-.04,.07));cc*=(.8+.35*h31(vec3(floor(b),3.)));cc*=1.-.35*g*fade(b);hh=-g*.6;}
+     else if(kd>11.5){vec2 b=vec2(vQ.x*46.,vO.y/.025);float r=floor(b.y),fd=fade(b),ov=sin((b.x+mod(r,2.))*3.14159),cy=1.-pow(abs(fract(b.y)-.5)*2.,2.4);float up=cy*(.55+.45*ov);cc*=mix(.8,.34+.92*up,fd)*(.88+.2*h31(vec3(floor(b.x*.5+r*.5),r,5.)))*(.9+.2*fbm(vO*60.));hh=up*fd*1.5;}
      else{float g=fbm(vO*11.);cc*=.62+.8*g;hh=g*1.4;}
      diffuseColor.rgb=cc;`,
     rough: 'roughnessFactor=clamp(rk,.05,1.);', normal: `normal=bump(normal,hh,${LITE ? '.006' : '.008'});`,
@@ -77,3 +78,13 @@ export function eiffel(k, x, z, s, c = '#c9a3a0') {
   k.add(raw(0.68, 0.05, 0.68), c, 0, 0.4, 0); k.add(raw(0.4, 0.05, 0.4), c, 0, 0.82, 0); k.add(raw(0.09, 0.08, 0.09), c, 0, 2.25, 0); k.add(rod([0, 2.3, 0], [0, 2.6, 0], 0.008, 5), c); for (const r of [0, PI / 2, PI, PI * 1.5]) k.add(torus(0.23, 0.016, PI, 24, 6), c, 0.31 * Math.sin(r), 0.1, 0.31 * Math.cos(r), { ry: r }); k.pop();
 }
 export { V2, TAU, PI, rod, torus, raw };
+
+/** Flour sack: linen gathered by a string, with the miller's two blue stripes. */
+let bag = null;
+export function sack(k, x, y, z, s = 1, ry = 0) {
+  const prof = (h) => { const P = [[0, 0.2], [0.03, 0.27], [0.14, 0.305], [0.32, 0.3], [0.46, 0.25], [0.55, 0.16], [0.59, 0.105], [0.63, 0.14], [0.7, 0.19]]; let i = 0; while (i < P.length - 2 && h > P[i + 1][0]) i++; const t = Math.min(1, (h - P[i][0]) / (P[i + 1][0] - P[i][0])), u = t * t * (3 - 2 * t); return P[i][1] + (P[i + 1][1] - P[i][1]) * u; };
+  const shape = (h, a) => { const neck = Math.max(0, 1 - Math.abs(h - 0.6) / 0.2), r = prof(h) * (1 + 0.1 * neck * Math.sin(a * 11) + 0.035 * Math.sin(a * 3 + h * 9) + 0.02 * Math.sin(a * 5 - h * 17)); return [r * Math.cos(a), h + 0.02 * Math.sin(a * 2 + 1) * (h > 0.62 ? 1.6 : h), r * Math.sin(a) * 0.9]; };
+  const skin = (h0, h1, nv, out) => { const g = new THREE.PlaneGeometry(1, 1, 44, nv), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = -uv.getX(i) * TAU, h = h0 + (h1 - h0) * uv.getY(i), q = shape(h, a); p.setXYZ(i, q[0] * (1 + out), q[1], q[2] * (1 + out)); } g.computeVertexNormals(); return g; };
+  bag ??= { body: skin(0, 0.7, 26, 0), lines: [skin(0.2, 0.225, 1, 0.012), skin(0.245, 0.285, 1, 0.012)], top: lathe([[0.17, 0.665], [0.08, 0.64], [0, 0.63]], 20) };
+  k.push(x, y, z, ry, s); k.add(bag.body, '#f1dfc3', 0, 0, 0, { r: 0.97 }); for (const g of bag.lines) k.add(g, '#7f97c4', 0, 0, 0, { r: 0.97 }); k.add(bag.top, '#e2cba8', 0, 0, 0, { r: 0.97 }); k.add(torus(0.112, 0.014, TAU, 24, 6), '#a8763f', 0, 0.592, 0, { rx: PI / 2, r: 0.9, s: [1, 0.92, 1] }); k.pop();
+}

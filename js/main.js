@@ -4,13 +4,15 @@ import { loadModels, crustMat } from './bread.js';
 import { Miette, Gustave, macaron } from './characters.js';
 import { studio } from './light.js';
 import { buildStreet, SEAT, TABLE } from './street.js';
+import { MEDAL, pop as popMedal } from './medals.js';
 import { buildShop, COUNTER } from './shop.js';
 import { buildTerrace, PHOTO } from './terrace.js';
 import { buildBakehouse, DOUGH, OVEN } from './bakehouse.js';
 import { buildParis, buildRoofs, STAGE } from './paris.js';
 import { buildSketch } from './sketch.js';
 import { bits } from './world.js';
-import { T, LANGS, ORDER } from './text.js';
+import { T } from './text.js';
+import { first, write } from './hello.js';
 
 /* ---------- stores ---------- */
 // Paste each address once the app is out: the buttons replace "Coming soon" by themselves.
@@ -20,16 +22,12 @@ for (const [name, url] of Object.entries(STORES)) if (url) { const box = documen
 /* ---------- language ---------- */
 let lang = 'en', shotImg = null, noteDrawn = -1, terrace = null, classes = [], total = 225;
 const sel = document.getElementById('lang');
-for (const [k, v] of Object.entries(LANGS)) sel.add(new Option(v, k));
-document.querySelectorAll('[data-fr]').forEach((e) => (e.textContent = ORDER[e.dataset.fr]));
 function setLang(l) {
-  lang = l; document.documentElement.lang = l === 'zh' ? 'zh-Hans' : l; document.title = `Paris Bakery Map · ${T[l].title}`; sel.value = l;
-  document.querySelectorAll('[data-t]').forEach((e) => (e.textContent = (T[l][e.dataset.t] ?? T.en[e.dataset.t]).replace('{n}', total)));
-  document.getElementById('privacy').href = `https://miette-paris.github.io/privacy.html?lang=${l}`;
-  terrace?.paint(T[l]); showClasses();
-  try { localStorage.setItem('lang', l); } catch {}
-  const im = new Image(); im.onload = () => { if (lang === l) { shotImg = im; noteDrawn = -1; } }; im.src = `img/map-${l}.jpg`;
+  lang = l; write(l, total); terrace?.paint(T[l]); showClasses(); try { localStorage.setItem('lang', l); } catch {}
+  if (window.__ready) phoneMap();
 }
+/** The app's map on the phones, in the reader's language: only once the page is up. */
+function phoneMap() { const l = lang, im = new Image(); im.onload = () => { if (lang === l) { shotImg = im; noteDrawn = -1; } }; im.src = `img/map-${l}.webp`; }
 /** The three best croissant classes, those given in the reader's language first, as in the app. */
 const GYG = { fr: 'fr-fr/', es: 'es-es/', de: 'de-de/', it: 'it-it/', pt: 'pt-pt/', zh: 'zh-cn/', ja: 'ja-jp/' };
 function showClasses() {
@@ -40,10 +38,12 @@ function showClasses() {
   }));
 }
 fetch('models/classes.json').then((r) => r.json()).then((c) => { classes = c; showClasses(); }).catch(() => {});
-let saved; try { saved = localStorage.getItem('lang'); } catch {}
-const known = (l) => (l && T[l.slice(0, 2)] ? l.slice(0, 2) : null);
-setLang(known(Q.get('lang')) || known(saved) || (navigator.languages || []).map(known).find(Boolean) || 'en');
+setLang(first);
 sel.onchange = () => setLang(sel.value);
+
+/** The screen's own rhythm, measured while the files arrive. */
+const cadence = () => new Promise((ok) => { const a = []; let l = 0; const k = (n) => { if (l) a.push(n - l); l = n; if (a.length < 24) requestAnimationFrame(k); else ok(cl(a.slice(4).sort((x, y) => x - y)[8] / 1000, 1 / 144, 1 / 28)); }; requestAnimationFrame(k); });
+const pace = cadence();
 
 /* ---------- light ---------- */
 studio(0.62);
@@ -181,7 +181,7 @@ function poseMiette(p, t) {
   h[0].set(-0.6, 0.4 + 0.02 * Math.sin(t * 2), 0.24); h[1].set(0.62, 0.42, 0.24);
   h[1].lerp(va.set(0.66 + 0.09 * Math.sin(t * 7), 0.86, 0.2), hi); h[0].lerp(va.set(-0.34, 0.3, 0.5), listen); h[1].lerp(va.set(0.34, 0.3, 0.5), listen);
   const duck = sseg(p, 1.58, 1.63) * (1 - sseg(p, 1.65, 1.72)); h[0].lerp(va.set(-0.6, 0.14, 0.27), duck); h[1].lerp(va.set(0.6, 0.14, 0.27), duck); /* hands stay behind the counter, clear of the marble */ miette.root.position.y -= 0.42 * duck;
-  h[0].lerp(va.set(-0.62, 0.56 + 0.02 * Math.sin(t * 2.2), 0.3), give); h[1].lerp(va.set(0.6, 0.6 + 0.02 * Math.sin(t * 2.2 + 1), 0.3), give);
+  h[0].lerp(va.set(-0.64, 0.56 + 0.02 * Math.sin(t * 2.2), 0.45), give); h[1].lerp(va.set(view.W / view.H < 0.9 ? 0.5 : 0.62, 0.76 + 0.02 * Math.sin(t * 2.2 + 1), 0.3), give);
   const yes = seg(p, 1.71, 1.73) * (1 - seg(p, 1.8, 1.84));
   miette.pose(t, { talk: yes * (0.5 + 0.5 * Math.sin(t * 10)), hop: (hi * 0.05 + give * 0.05) * Math.abs(Math.sin(t * 5)), lean: 0.05 * listen * Math.sin(t * 1.5), bow: 0.08 * listen });
 }
@@ -190,12 +190,16 @@ function poseMiette(p, t) {
 const { win } = shop;
 /** Miette ducks behind the counter and comes back with one winner in each hand. */
 function poseWinners(p, t) {
-  if (p > 2.42) { win.baguette.visible = false; win.medals.forEach((m) => (m.visible = false)); return; }
+  if (p > 2.42) { win.baguette.visible = false; win.medals.forEach((m) => (m.visible = false)); win.straps.forEach((r) => (r.visible = false)); return; }
   const up = seg(p, 1.62, 1.655), on = up > 0; win.croissant.visible = win.baguette.visible = on; win.medals.forEach((m) => (m.visible = false)); if (!on) return;
   miette.root.updateMatrixWorld(); const s = miette.root.scale.x, sway = 0.05 * Math.sin(t * 1.6);
-  va.copy(miette.h[1]).add(vb.set(0.03, 0.17, 0.05)).applyMatrix4(miette.body.matrixWorld); win.croissant.position.copy(va); win.croissant.rotation.set(0.3, 0.12 + 0.12 * Math.sin(t * 0.9), 0.1 + sway); win.croissant.scale.setScalar(Math.max(1e-4, ss(up)) * s * 1.2);
-  va.copy(miette.h[0]).add(vb.set(-0.03, 0.2, 0.06)).applyMatrix4(miette.body.matrixWorld); win.baguette.position.copy(va); win.baguette.rotation.set(PI / 2 - 0.3 + 0.12 * Math.sin(t * 0.8), 0.0, PI / 2 + 0.1 + sway * 0.6, 'ZYX'); win.baguette.scale.setScalar(Math.max(1e-4, ss(up)) * s * 0.82);
-  win.medals.forEach((m, i) => { const d = seg(p, 1.77 + i * 0.03, 1.83 + i * 0.03), o = i ? win.baguette : win.croissant; m.visible = d > 0; m.position.copy(o.position).add(va.set(i ? 0.01 : 0.0, (i ? -0.02 : -0.1) + (1 - back(d)) * 0.5, i ? 0.085 : 0.15)); m.rotation.set(0, 0.25 * Math.sin(t * 1.1 + i) + (1 - d) * 6, 0.05 * Math.sin(t * 1.7 + i * 2)); m.scale.setScalar(0.082 * Math.max(1e-4, ss(cl(d * 3)) * (i ? 1 : 1 - ss(seg(p, 2.06, 2.12))))); });
+  va.copy(miette.h[1]).add(vb.set(0.05, -0.015, 0.03)).applyMatrix4(miette.body.matrixWorld); win.croissant.position.copy(va); win.croissant.rotation.set(0.3, 0.12 + 0.12 * Math.sin(t * 0.9), 0.1 + sway); win.croissant.scale.setScalar(Math.max(1e-4, ss(up)) * s * 1.2);
+  va.copy(miette.h[0]).add(vb.set(-0.015, 0.2, -0.085)).applyMatrix4(miette.body.matrixWorld); win.baguette.position.copy(va); win.baguette.rotation.set(PI / 2 - 0.3 + 0.12 * Math.sin(t * 0.8), 0.0, PI / 2 + 0.1 + sway * 0.6, 'ZYX'); win.baguette.scale.setScalar(Math.max(1e-4, ss(up)) * s * 0.82);
+  win.medals.forEach((m, i) => { // the medal hangs from the knot and swings a little
+    const d = seg(p, 1.77 + i * 0.03, 1.83 + i * 0.03), o = i ? win.baguette : win.croissant, r = win.straps[i], k = Math.max(1e-4, popMedal(d) * (i ? 1 : 1 - ss(seg(p, 2.055, 2.09)))), size = (MEDAL === 'b' ? (i ? 0.092 : 0.1) : i ? 0.1 : 0.108) * k; m.visible = d > 0 && k > 0.001; if (r) { r.visible = m.visible; r.scale.setScalar(k); }
+    o.updateMatrixWorld(); m.position.copy(r ? r.userData.knot : va.set(...(i ? [0.16, 0.075, 0] : [0.1, 0.16, 0.1]))); o.localToWorld(m.position); const sw = 0.07 * Math.sin(t * 1.7 + i * 2) + (1 - back(d)) * 0.5; m.rotation.set(0, 0.22 * Math.sin(t * 1.1 + i) + (1 - ss(d)) * 6, sw);
+    m.scale.setScalar(size); if (r) m.position.add(va.set(Math.sin(sw), -Math.cos(sw), 0).multiplyScalar(m.userData.top * size)); m.position.z += i ? 0.022 : 0.012;
+  });
 }
 /* The winning croissant leaves Miette's hand, flies ahead of us through the door and lands on Gustave's plate */
 const fA = new V3(), fB = new V3(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), NB = 16, burst = new THREE.InstancedMesh(crumbGeo, crumbs.material, NB); burst.frustumCulled = false; scene.add(burst); const BS = Array.from({ length: NB }, () => [(rnd() - 0.5) * 1.3, rnd() * 1.2, 0.3 + rnd() * 0.9, 0.012 + rnd() * 0.02]);
@@ -393,9 +397,15 @@ function takePhoto() {
   camera.clearViewOffset(); camera.fov = (2 * Math.atan((asp > PHOTO ? w / PHOTO : w / asp) / 2 / 3.1) * 180) / PI; camera.lookAt(look); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); shadows(); draw(0, camera.position.distanceTo(look), 0.75);
   const { width: X, height: Y } = canvas, W = asp > PHOTO ? Y * PHOTO : X, H = W / PHOTO, c = terrace.shot; c.getContext('2d').drawImage(canvas, (X - W) / 2, (Y - H) / 2, W, H, 0, 0, c.width, c.height); shooting = false; terrace.paint(T[lang]);
 }
+/* The other scenes are drawn once out of sight, one at a time, while the visitor reads the first screen: that way the graphics card has them ready */
+const ahead = [1.3, 2.85, 'photo', 3.3, 4.02, 0.3, 5.05, 5.5, 6.1]; let since = 0;
+function warm() {
+  if (!ahead.length || ++since < (still > 0.1 ? 3 : 24)) return; since = 0; calm = Math.max(calm, 12);
+  const at = ahead.findIndex((a) => (a === 'photo' ? 2.5 : a) > P), [a] = ahead.splice(Math.max(0, at), 1); if (a === 'photo') takePhoto(); else frame(a, 0); if (!ahead.length) mark('warm');
+}
 function loop(ms0) {
   requestAnimationFrame(loop); const t = ms0 / 1000, raw = t - last, dt = Math.min(0.1, raw), g = goal(); still = Math.abs(g - P) < 2e-5 ? still + raw : 0; if (LITE && still > 2 && raw < 1 / 40) return;
-  last = t; P = reduce || (DEV && window.__p != null) ? g : P + (g - P) * (1 - Math.exp(-dt * 5)); frame(P, reduce ? 1 : t); if (still < 1 && !document.hidden && !(DEV && Q.has('nivel'))) { adapt(raw); meter?.add(P, raw); } else { acc = []; calm = Math.max(calm, 8); }
+  last = t; P = reduce || (DEV && window.__p != null) ? g : P + (g - P) * (1 - Math.exp(-dt * 5)); warm(); if (P > 2.2 && ahead.includes('photo')) { ahead.splice(ahead.indexOf('photo'), 1); takePhoto(); } frame(P, reduce ? 1 : t); if (still < 1 && !document.hidden && !(DEV && Q.has('nivel'))) { adapt(raw); meter?.add(P, raw); } else { acc = []; calm = Math.max(calm, 8); }
 }
 /* ?medir on the address: images per second, scene by scene. Nothing is sent anywhere. */
 const meter = Q.has('medir') ? (() => {
@@ -406,9 +416,8 @@ const meter = Q.has('medir') ? (() => {
     if (p > END - 0.02) { done = true; el.className = 'fin'; el.replaceChildren(Object.assign(document.createElement('b'), { textContent: 'Imágenes por segundo' }), ...S.map(([a], j) => Object.assign(document.createElement('div'), { textContent: D[j].length > 8 ? `${a}: ${f(D[j])} (peor momento, ${worst(D[j])})` : `${a}: –` })), Object.assign(document.createElement('small'), { textContent: `${innerWidth}×${innerHeight} · x${devicePixelRatio} · ${quality()}${LITE ? ' · versión ligera' : ''}` })); }
   } };
 })() : null;
-const cadence = () => new Promise((ok) => { const a = []; let l = 0; const k = (n) => { if (l) a.push(n - l); l = n; if (a.length < 24) requestAnimationFrame(k); else ok(cl(a.slice(4).sort((x, y) => x - y)[8] / 1000, 1 / 144, 1 / 28)); }; requestAnimationFrame(k); });
 resize(); if (DEV) window.__dbg = { scene, camera, renderer, KF, update, frame, view, setLevel, sun, key, hemi, lamp, front, street, shop, bake, paris, terrace, miette, gustave, get P() { return P; } };
 try {
-  mark('scene'); await renderer.compileAsync(scene, camera); mark('compiled'); for (const p of [0.3, 1.3, 2.85, 3.3, 4.02, 5.05, 5.5, 6.1]) frame(p, 0); mark('frames'); takePhoto(); frame(P, 0);
-  mark('ready'); if (DEV) window.__marks = marks; window.__ready = 1; document.body.classList.remove('nogl'); document.getElementById('loader').classList.add('done'); base = await cadence(); requestAnimationFrame(loop);
+  mark('scene'); await renderer.compileAsync(scene, camera); mark('compiled'); frame(P, 0); mark('first');
+  if (DEV) window.__marks = marks; window.__ready = 1; document.body.classList.remove('nogl'); document.body.classList.add('up'); phoneMap(); base = await pace; requestAnimationFrame(loop);
 } catch (e) { document.body.classList.add('nogl'); console.error(e); }

@@ -2,7 +2,6 @@
 // (contact shadows, depth of field, glow, grain). Grown from the Cerise Labs site.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const { Vector3: V3, Vector2: V2, Matrix4: M4 } = THREE;
 export { THREE, V3, V2, M4 };
@@ -33,6 +32,7 @@ try {
   document.body.classList.add('nogl');
   throw e;
 }
+renderer.debug.checkShaderErrors = DEV && Q.has('nivel'); // checking makes the page wait for the graphics card
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.NoToneMapping;
@@ -97,26 +97,35 @@ export const arch = (w, h, d, b = 0.008) => { const s = new THREE.Shape(), r = w
 export const slab = (w, h, r, d, b = 0.012, cs = 12) => extrude(rrect(w - b * 2, h - b * 2, Math.max(0.002, r - b)), d, b, cs);
 
 /** Kinds of surface the world shader knows how to draw. */
-export const K = { plain: 0, stone: 1, paint: 2, wood: 3, zinc: 4, cobble: 5, tiles: 6, metro: 7, wicker: 8, asphalt: 9, slate: 10, leaf: 11 };
+export const K = { plain: 0, stone: 1, paint: 2, wood: 3, zinc: 4, cobble: 5, tiles: 6, metro: 7, wicker: 8, asphalt: 9, slate: 10, leaf: 11, basket: 12 };
 /** Gathers hundreds of pieces into one mesh. o: rx ry rz s | r roughness, m metal, g glow, k kind */
 export class Kit {
   constructor() { this.g = []; this.st = [new M4()]; }
   push(x, y, z, ry = 0, s = 1) { this.st.push(new M4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), Array.isArray(s) ? new V3(...s) : new V3(s, s, s)).premultiply(this.st.at(-1))); return this; }
   pop() { this.st.pop(); return this; }
   add(geo, color, x = 0, y = 0, z = 0, o = {}) {
-    const s = o.s ?? 1, S = Array.isArray(s) ? s : [s, s, s];
-    const m = new M4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0, o.o || 'XYZ')), new V3(...S)).premultiply(this.st.at(-1));
-    const g = geo.clone().applyMatrix4(m), n = g.attributes.position.count, c = col(color);
-    if (!o.even) c.multiplyScalar(0.96 + rnd() * 0.08);
-    const fill = (k, v) => { const a = new Float32Array(n * k); for (let i = 0; i < n; i++) a.set(v, i * k); return new THREE.BufferAttribute(a, k); };
-    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
-    if (!g.attributes.uv) g.setAttribute('uv', fill(2, [0, 0]));
-    g.setAttribute('color', fill(3, [c.r, c.g, c.b]));
-    g.setAttribute('aM', fill(4, [o.r ?? 0.6, o.m ?? 0, o.g ?? 0, o.k ?? 0]));
-    if (!g.index) g.setIndex(Array.from({ length: n }, (_, i) => i));
-    this.g.push(g); return this;
+    const s = o.s ?? 1, S = Array.isArray(s) ? s : [s, s, s], c = col(color); if (!o.even) c.multiplyScalar(0.96 + rnd() * 0.08);
+    this.g.push([geo, new M4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0, o.o || 'XYZ')), new V3(...S)).premultiply(this.st.at(-1)), c, o]); return this;
   }
-  mesh(mat, cast = true) { const o = new THREE.Mesh(mergeGeometries(this.g), mat); o.castShadow = cast; o.receiveShadow = true; this.g = []; return o; }
+  /** Writes every piece straight into the final arrays: nothing is copied twice. */
+  mesh(mat, cast = true) {
+    let nv = 0, ni = 0; for (const [g] of this.g) { nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2), C = new Float32Array(nv * 3), A = new Float32Array(nv * 4), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), nm = new THREE.Matrix3(), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; let v = 0, w = 0;
+    for (const [g, m, c, o] of this.g) {
+      const p = g.attributes.position.array, q = g.attributes.normal.array, t = g.attributes.uv?.array, n = p.length / 3, e = m.elements, f = nm.getNormalMatrix(m).elements, r = o.r ?? 0.6, k = o.m ?? 0, l = o.g ?? 0, kind = o.k ?? 0;
+      if (g.index) { const x = g.index.array; for (let i = 0; i < x.length; i++) I[w++] = x[i] + v; } else for (let i = 0; i < n; i++) I[w++] = v + i;
+      for (let i = 0, a = v * 3, b = v * 4; i < n; i++, a += 3, b += 4) {
+        const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], X = (P[a] = e[0] * x + e[4] * y + e[8] * z + e[12]), Y = (P[a + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]), Z = (P[a + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]);
+        if (X < lo[0]) lo[0] = X; if (X > hi[0]) hi[0] = X; if (Y < lo[1]) lo[1] = Y; if (Y > hi[1]) hi[1] = Y; if (Z < lo[2]) lo[2] = Z; if (Z > hi[2]) hi[2] = Z;
+        const nx = q[i * 3], ny = q[i * 3 + 1], nz = q[i * 3 + 2], u = f[0] * nx + f[3] * ny + f[6] * nz, h = f[1] * nx + f[4] * ny + f[7] * nz, j = f[2] * nx + f[5] * ny + f[8] * nz, d = 1 / (Math.sqrt(u * u + h * h + j * j) || 1); N[a] = u * d; N[a + 1] = h * d; N[a + 2] = j * d;
+        C[a] = c.r; C[a + 1] = c.g; C[a + 2] = c.b; A[b] = r; A[b + 1] = k; A[b + 2] = l; A[b + 3] = kind;
+      }
+      if (t) U.set(t, v * 2); v += n;
+    }
+    const g = new THREE.BufferGeometry(); for (const [name, a, s] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3], ['aM', A, 4]]) g.setAttribute(name, new THREE.BufferAttribute(a, s)); g.setIndex(new THREE.BufferAttribute(I, 1));
+    g.boundingSphere = new THREE.Sphere(new V3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2), Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2);
+    const o = new THREE.Mesh(g, mat); o.castShadow = cast; o.receiveShadow = true; this.g = []; return o;
+  }
 }
 
 /* ---------- image: contact shadows, depth of field, glow and grain ---------- */
@@ -126,7 +135,7 @@ const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);
 const sm = (uniforms, fragmentShader) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms, fragmentShader });
 const aoM = sm({ tZ: { value: null }, px: { value: new V2() }, iP: { value: new M4() }, P: { value: new M4() }, rad: { value: 0.42 } }, `
  varying vec2 v;uniform sampler2D tZ;uniform vec2 px;uniform mat4 iP,P;uniform float rad;
- vec3 at(vec2 u){vec4 p=iP*vec4(u*2.-1.,texture2D(tZ,u).x*2.-1.,1.);return p.xyz/p.w;}
+ vec3 at(vec2 u){u=(floor(u/px+.01)+.5)*px;vec4 p=iP*vec4(u*2.-1.,texture2D(tZ,u).x*2.-1.,1.);return p.xyz/p.w;}
  void main(){float z=texture2D(tZ,v).x;if(z>=.99999){gl_FragColor=vec4(1.);return;}
   vec3 p=at(v);vec3 a=at(v+vec2(px.x,0.))-p,b=p-at(v-vec2(px.x,0.)),c=at(v+vec2(0.,px.y))-p,d=p-at(v-vec2(0.,px.y));
   vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));

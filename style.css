@@ -1,9 +1,9 @@
 /* Paris Bakery Map landing page. Same fonts and pastel inks as the app. */
-@font-face { font-family: Fraunces; font-weight: 600; font-display: swap; src: url(fonts/Fraunces_600SemiBold.ttf); }
-@font-face { font-family: Fraunces; font-weight: 700; font-display: swap; src: url(fonts/Fraunces_700Bold.ttf); }
-@font-face { font-family: Nunito; font-weight: 500; font-display: swap; src: url(fonts/Nunito_500Medium.ttf); }
-@font-face { font-family: Nunito; font-weight: 700; font-display: swap; src: url(fonts/Nunito_700Bold.ttf); }
-@font-face { font-family: Nunito; font-weight: 800; font-display: swap; src: url(fonts/Nunito_800ExtraBold.ttf); }
+@font-face { font-family: Fraunces; font-weight: 600; font-display: swap; src: url(fonts/Fraunces_600SemiBold.woff2) format("woff2"); }
+@font-face { font-family: Fraunces; font-weight: 700; font-display: swap; src: url(fonts/Fraunces_700Bold.woff2) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 500; font-display: swap; src: url(fonts/Nunito_500Medium.woff2) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 700; font-display: swap; src: url(fonts/Nunito_700Bold.woff2) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 800; font-display: swap; src: url(fonts/Nunito_800ExtraBold.woff2) format("woff2"); }
 :root { --ink: #4a1f24; --cream: #fff6ea; --rose: #c8385a; --sky: #f6cdbb; --title: Fraunces, Georgia, "Songti SC", "Hiragino Mincho ProN", serif; --body: Nunito, system-ui, "PingFang SC", "Hiragino Sans", sans-serif; }
 * { box-sizing: border-box; }
 html { background: var(--sky); -webkit-text-size-adjust: 100%; }
@@ -13,9 +13,14 @@ body { margin: 0; color: var(--ink); font: 500 18px/1.45 var(--body); -webkit-fo
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-#loader { position: fixed; inset: 0; z-index: 6; background: var(--sky); display: grid; place-content: center; justify-items: center; gap: 18px; font-weight: 700; transition: opacity .9s, visibility .9s; }
-#loader i { width: 44px; height: 30px; border-radius: 50% 50% 46% 46%; background: #e59a43; box-shadow: inset 0 -7px 0 #c9742a; animation: rise 1.1s ease-in-out infinite alternate; }
-#loader.done { opacity: 0; visibility: hidden; }
+/* A picture of the first scene, framed exactly like the 3D that takes over from it */
+#poster { position: fixed; top: 0; left: 0; z-index: 1; width: 100%; height: 100vh; height: 100lvh; background: var(--sky) url(img/first-wide.webp) 67% 50% / cover; transition: opacity .9s, visibility .9s; }
+@media (max-aspect-ratio: 9/10) { #poster { background-image: url(img/first-tall.webp); background-position: 50% 50%; } }
+.up #poster { opacity: 0; visibility: hidden; }
+.hello .c1 { opacity: 1; visibility: visible; }
+#loader { position: fixed; z-index: 6; right: clamp(20px, 4vw, 60px); bottom: 28px; display: flex; align-items: center; gap: 12px; padding: 11px 20px 11px 16px; border-radius: 99px; background: var(--cream); font-weight: 700; font-size: 15px; transition: opacity .5s, visibility .5s; }
+#loader i { width: 24px; height: 16px; border-radius: 50% 50% 46% 46%; background: #e59a43; box-shadow: inset 0 -4px 0 #c9742a; animation: rise 1.1s ease-in-out infinite alternate; }
+.up #loader { opacity: 0; visibility: hidden; }
 @keyframes rise { from { transform: scale(.8, .62); } to { transform: scale(1.12, 1.06); } }
 
 header { position: fixed; z-index: 4; inset: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 24px clamp(20px, 4vw, 60px); }
@@ -90,7 +95,7 @@ body:not(.in) .c12::before, body:not(.in) .c13::before { content: ""; position: 
 body.nogl { background: var(--sky); padding-bottom: 60px; color: var(--ink) !important; }
 body.nogl .brand, body.nogl .chap { text-shadow: none !important; }
 body.nogl .chap::before, body.nogl .say, body.nogl .layers { display: none; }
-body.nogl #stage, body.nogl #track, body.nogl #loader { display: none; }
+body.nogl #stage, body.nogl #poster, body.nogl #track, body.nogl #loader { display: none; }
 body.nogl header { position: static; }
 body.nogl .chap { position: static; width: auto; opacity: 1 !important; visibility: visible !important; transform: none !important; padding: 50px 24px 0; }
 body.nogl .hint, body.nogl #again { display: none; }

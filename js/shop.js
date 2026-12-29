@@ -1,6 +1,7 @@
 // Inside the bakery: tiled floor, glass counter, bread shelves and the two winners.
-import { THREE, V3, Kit, K, PI, TAU, box, raw, lathe, cyl, ball, torus, rod, extrude, arch, slab, rnd, mesh, std, phys, LITE, patch } from './core.js';
-import { worldMat, glass, sign, gold } from './world.js';
+import { THREE, V3, Kit, K, PI, TAU, box, raw, lathe, cyl, ball, rod, extrude, arch, slab, rnd, mesh, std, canvasTex, LITE } from './core.js';
+import { worldMat, glass, sign, gold, sack } from './world.js';
+import { MEDAL, medal, strap } from './medals.js';
 import { baguette, baguetteMat, lean, crustMat, croissantMat, crumbMat, many } from './bread.js';
 
 const GREEN = '#1f5a57', GREEN2 = '#2a6d69', WOOD = '#a9713f', MARBLE = '#f8efe8';
@@ -15,17 +16,6 @@ function loaf() {
     const r = 1 + 0.03 * Math.sin(v.x * 7) * Math.sin(v.z * 6 + 1) - cut * 0.07 + ear * 0.035; p.setXYZ(i, v.x * r, v.y * r * (v.y < 0 ? 0.35 : 0.72), v.z * r); fx[i * 2] = v.y < -0.1 ? 0.5 : 1; fx[i * 2 + 1] = 1 - cut * 0.9;
   }
   g.setAttribute('aFx', new THREE.BufferAttribute(fx, 2)); g.computeVertexNormals(); return g;
-}
-
-/** Gold medal on a tricolour ribbon. */
-export function medal(L) {
-  const g = new THREE.Group(), k = new Kit(), au = phys({ vertexColors: true, color: '#fff', roughness: 0.28, metalness: 0.5, emissive: '#7a5c00', emissiveIntensity: 0.25 });
-  k.add(lathe([[0, 0], [0.9, 0], [1, 0.03], [1.02, 0.09], [1, 0.15], [0.93, 0.17], [0.86, 0.13], [0, 0.12]], 60), '#dcae00', 0, 0, 0, { rx: PI / 2, even: 1 });
-  for (let i = 0; i < 26; i++) { const a = (i * TAU) / 26; k.add(ball(0.04, 9), '#f5cb32', 0.79 * Math.cos(a), 0.79 * Math.sin(a), 0.125, { even: 1 }); }
-  sign(k, L, '1', 0.92, 0.09, 0, -0.33, 0.1, '#fffbe6', { m: 0 }); k.add(torus(0.13, 0.035, TAU, 24, 8), '#dcae00', 0, 1.08, 0.07, { even: 1 }); g.add(k.mesh(au));
-  const rib = patch(std({ roughness: 0.75, side: THREE.DoubleSide }), { color: 'diffuseColor.rgb=vQ.x<.3333?vec3(.03,.08,.36):vQ.x<.6667?vec3(1.,.94,.86):vec3(.74,.03,.06);diffuseColor.rgb*=.93+.12*n3(vec3(vQ*vec2(40.,160.),1.));' });
-  for (const s of [-1, 1]) { const b = new THREE.PlaneGeometry(0.42, 1.25, 1, 12).translate(0, 0.62, 0), m = mesh(b, rib); m.position.set(0, 1.08, 0.05 - s * 0.02); m.rotation.z = -s * 0.36; g.add(m); }
-  return g;
 }
 
 export function buildShop(G, L) {
@@ -65,12 +55,27 @@ export function buildShop(G, L) {
   k.add(box(cw + 0.04, 0.04, 0.9, 0.012), MARBLE, cx, 0.44, z - 0.43, { r: 0.22 }); k.add(box(cw + 0.1, 0.055, 0.98, 0.02), MARBLE, cx, h - 0.055, z - 0.45, { r: 0.18 }); k.add(raw(cw + 0.06, 0.02, 0.02), '#edbf62', cx, h - 0.078, z + 0.02, gold); k.add(raw(cw + 0.04, 0.02, 0.02), '#edbf62', cx, 0.48, z + 0.01, gold);
   for (const x of [x0, x0 + cw / 3, x0 + (cw * 2) / 3, x1]) k.add(raw(0.024, 0.54, 0.024), '#edbf62', x, 0.48, z, gold); k.add(raw(cw, 0.54, 0.03), GREEN, cx, 0.48, z - 0.84, paint); k.add(raw(cw - 0.06, 0.014, 0.42), '#e9f2f0', cx, 0.74, z - 0.56, { r: 0.1 }); k.add(raw(cw - 0.08, 0.012, 0.03), '#ffe3b5', cx, h - 0.076, z - 0.06, { g: 3 });
   gl.add(new THREE.PlaneGeometry(cw, 0.54), '#fff', cx, 0.75, z + 0.004); for (const x of [x0, x1]) gl.add(new THREE.PlaneGeometry(0.86, 0.54).rotateY(PI / 2), '#fff', x, 0.75, z - 0.43);
+  /* The gluten-free corner: a compartment of its own, closed on both sides, so no flour gets in */
+  const FREE = 3, MINT = '#bfe6d3', glutenFree = (X, w, Z) => {
+    for (const q of [-1, 1]) k.add(raw(0.014, 0.5, 0.8), MINT, X + q * (w / 2 - 0.02), 0.48, z - 0.42, { r: 0.4 }); k.add(raw(w - 0.05, 0.5, 0.012), MINT, X, 0.48, z - 0.815, { r: 0.6 });
+    for (const [x, d] of [[0.045, -0.075], [0.165, -0.075], [0.045, 0.06], [0.165, 0.06]]) { k.add(lathe([[0, 0], [0.043, 0], [0.053, 0.05], [0.047, 0.066], [0, 0.072]], 22), '#6b3a26', X + x, 0.498, Z + d, { r: 0.5 }); k.add(ball(0.021, 10), '#d8243c', X + x, 0.578, Z + d, { r: 0.25 }); } // chocolate fondants
+    for (const [x, d] of [[-0.18, -0.075], [-0.075, -0.075], [-0.18, 0.06], [-0.075, 0.06]]) { k.add(lathe([[0.046, 0], [0.048, 0.018], [0.034, 0.05], [0.012, 0.078], [0, 0.081]], 14), '#ffedcd', X + x, 0.498, Z + d, { r: 0.95 }); k.add(lathe([[0.02, 0], [0.012, 0.016], [0, 0.02]], 10), '#d18a3c', X + x, 0.563, Z + d, { r: 0.8 }); } // coconut rochers
+    const S = canvasTex(920, 220, (g, a, b) => {
+      g.fillStyle = '#fffaf0'; g.beginPath(); g.roundRect(6, 6, a - 12, b - 12, 60); g.fill(); g.lineWidth = 12; g.strokeStyle = '#1f5a57'; g.stroke();
+      g.save(); g.translate(132, 112); g.rotate(0.62); g.lineJoin = g.lineCap = 'round'; const ink = '#3a1016', leaf = (x, y, r) => { g.save(); g.translate(x, y); g.rotate(r); g.beginPath(); g.ellipse(0, 0, 13, 27, 0, 0, 7); g.lineWidth = 9; g.strokeStyle = ink; g.stroke(); g.fillStyle = '#f3b548'; g.fill(); g.restore(); };
+      g.lineWidth = 15; g.strokeStyle = ink; g.beginPath(); g.moveTo(0, 92); g.lineTo(0, -40); g.stroke(); g.lineWidth = 7; g.strokeStyle = '#f3b548'; g.stroke(); for (let i = 0; i < 4; i++) for (const q of [-1, 1]) leaf(q * 21, 42 - i * 33, q * 0.55); leaf(0, -82, 0); g.restore(); // the app's own icon, redrawn
+      g.lineCap = 'round'; g.lineWidth = 34; g.strokeStyle = ink; g.beginPath(); g.moveTo(70, 50); g.lineTo(194, 174); g.stroke(); g.lineWidth = 19; g.strokeStyle = '#ee7f9b'; g.stroke();
+      g.fillStyle = '#1f5a57'; g.font = '700 104px Fraunces, serif'; g.textBaseline = 'middle'; g.fillText('Sans gluten', 246, 116, 630);
+    }); document.fonts?.ready.then(() => document.fonts.load('700 104px Fraunces')).then(() => S.paint());
+    const m = mesh(new THREE.PlaneGeometry(0.47, 0.1124), std({ map: S, transparent: true, roughness: 0.5, emissive: '#fff', emissiveMap: S, emissiveIntensity: 0.28 }), false); m.position.set(X, 0.918, z - 0.03); root.add(m);
+  };
   // Pastries: front row on the marble, back row on the glass shelf
-  const tray = (x, w, y, Z, d) => { k.add(box(w, 0.016, d, 0.006), '#f3d58d', x, y, Z, { r: 0.35, m: 0.5 }); };
+  const tray = (x, w, y, Z, d, free) => { k.add(box(w, 0.016, d, 0.006), free ? MINT : '#f3d58d', x, y, Z, free ? { r: 0.4 } : { r: 0.35, m: 0.5 }); };
   const T = cw / 9, fz = z - 0.23, bz = z - 0.56, tart = lathe([[0, 0], [0.066, 0], [0.085, 0.036], [0.079, 0.04], [0.07, 0.032], [0, 0.032]], 24), spot = (n, w) => (i) => (i - (n - 1) / 2) * (w / n);
   for (let s = 0; s < 9; s++) {
-    const X = x0 + T * (s + 0.5); tray(X, T - 0.06, 0.482, fz, 0.36); tray(X, T - 0.06, 0.755, bz, 0.3);
-    if (s < 4) { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) CR.push([X + (i - 0.5) * 0.225, 0.54, fz + (j - 0.5) * 0.17 + 0.03, -PI / 2 + 0.5, 0, (rnd() - 0.5) * 0.3, 0.2]); CR.push([X + 0.01, 0.615, fz + 0.01, -PI / 2 + 0.55, 0, (rnd() - 0.5) * 0.4, 0.2]); }
+    const X = x0 + T * (s + 0.5); tray(X, T - 0.06, 0.482, fz, 0.36, s === FREE); tray(X, T - 0.06, 0.755, bz, 0.3, s === FREE);
+    if (s === FREE) glutenFree(X, T, fz);
+    else if (s < 4) { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) CR.push([X + (i - 0.5) * 0.225, 0.54, fz + (j - 0.5) * 0.17 + 0.03, -PI / 2 + 0.5, 0, (rnd() - 0.5) * 0.3, 0.2]); CR.push([X + 0.01, 0.615, fz + 0.01, -PI / 2 + 0.55, 0, (rnd() - 0.5) * 0.4, 0.2]); }
     else if (s === 4) { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const p = [X + spot(3, 0.42)(i), 0.5, fz + spot(3, 0.32)(j)]; k.add(tart, '#d99a4e', ...p, { r: 0.7 }); for (let a = 0; a < 6; a++) k.add(ball(0.0215, 9), '#d8243c', p[0] + 0.041 * Math.cos(a * 1.047), 0.543, p[2] + 0.041 * Math.sin(a * 1.047), { r: 0.16 }); k.add(ball(0.024, 9), '#e8374c', p[0], 0.552, p[2], { r: 0.16 }); } }
     else if (s === 5) { for (let i = 0; i < 4; i++) for (let j = 0; j < 1; j++) { k.add(new THREE.CapsuleGeometry(0.04, 0.2, 5, 14).rotateX(PI / 2), '#d99a4e', X + spot(4, 0.44)(i), 0.535, fz, { r: 0.6 }); k.add(new THREE.CapsuleGeometry(0.034, 0.18, 5, 14).rotateX(PI / 2), i % 2 ? '#4a2418' : '#f6a3b6', X + spot(4, 0.44)(i), 0.556, fz, { r: 0.16, s: [1, 0.8, 1] }); } }
     else if (s === 6) { for (let i = 0; i < 2; i++) { k.push(X + (i - 0.5) * 0.22, 0.5, fz, 0.15); const f = new THREE.Shape(); f.moveTo(0, 0.14); f.lineTo(-0.085, -0.13); f.absarc(0, 0.14, 0.285, -PI / 2 - 0.3, -PI / 2 + 0.3); f.closePath(); k.add(extrude(f, 0.12, 0.01).rotateX(-PI / 2), '#f7d384', 0, 0, 0, { r: 0.4 }); k.add(extrude(f, 0.014, 0.004).rotateX(-PI / 2), '#a7521f', 0, 0.118, 0, { r: 0.35 }); k.pop(); } }
@@ -83,13 +88,13 @@ export function buildShop(G, L) {
   /* on the counter: till, bell, basket of baguettes */
   k.push(1.55, h, z - 0.5, -0.15); const br = { r: 0.3, m: 0.75 }; k.add(box(0.46, 0.16, 0.4, 0.02), '#c9913f', 0, 0, 0, br); k.add(extrude(new THREE.Shape([[-0.2, 0], [0.2, 0], [0.08, 0.2], [-0.12, 0.26], [-0.2, 0.24]].map((a) => new THREE.Vector2(...a))), 0.42, 0.012), '#d9a64c', 0.21, 0.16, 0, { ry: -PI / 2, ...br }); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) k.add(cyl(0.017, 0.02, 0.015, 0.004, 14), '#fff4e4', -0.13 + i * 0.085, 0.215 + j * 0.045, 0.165 - j * 0.045, { rx: 0.75 }); k.add(slab(0.3, 0.11, 0.02, 0.05), '#7a3c28', 0, 0.47, -0.12, br); k.pop();
   k.add(lathe([[0, 0], [0.05, 0], [0.05, 0.012], [0.042, 0.02], [0.036, 0.045], [0.012, 0.062], [0, 0.063]], 26), '#f2c65c', 0.95, h, z - 0.2, gold); k.add(ball(0.009, 8), '#f2c65c', 0.95, h + 0.068, z - 0.2, gold);
-  k.push(-2.05, h, z - 0.48); k.add(lathe([[0, 0], [0.14, 0], [0.19, 0.34], [0.205, 0.35], [0.205, 0.38], [0.175, 0.38], [0.13, 0.03], [0, 0.03]], 30), '#c98f58', 0, 0, 0, { k: K.wicker, r: 0.85 }); k.pop(); const bk = [[], []]; for (let i = 0; i < 7; i++) { const a = i * 1.047 + 0.3, lo2 = i ? 0.078 : 0, hi = i ? 0.128 : 0, c = Math.cos(a), q = Math.sin(a); bk[i % 2].push(lean([-2.05 + lo2 * c, h + 0.04, z - 0.48 + lo2 * q], [-2.05 + hi * c, h + 0.36, z - 0.48 + hi * q], PI / 2 + Math.sin(i * 2.7) * 0.7, 1, 0.74 + (i % 3) * 0.03)); } root.add(many(seeds[0], bread, bk[0]), many(seeds[1], bread, bk[1]));
+  k.push(-2.05, h, z - 0.48); k.add(lathe([[0, 0], [0.14, 0], [0.19, 0.34], [0.205, 0.35], [0.205, 0.38], [0.175, 0.38], [0.13, 0.03], [0, 0.03]], 30), '#c98f58', 0, 0, 0, { k: K.basket, r: 0.85 }); k.pop(); const bk = [[], []]; for (let i = 0; i < 7; i++) { const a = i * 1.047 + 0.3, lo2 = i ? 0.078 : 0, hi = i ? 0.128 : 0, c = Math.cos(a), q = Math.sin(a); bk[i % 2].push(lean([-2.05 + lo2 * c, h + 0.04, z - 0.48 + lo2 * q], [-2.05 + hi * c, h + 0.36, z - 0.48 + hi * q], PI / 2 + Math.sin(i * 2.7) * 0.7, 1, 0.74 + (i % 3) * 0.03)); } root.add(many(seeds[0], bread, bk[0]), many(seeds[1], bread, bk[1]));
 
   /* ---------- window displays, seen from the street ---------- */
   const kw = new Kit(), CW = [], front = new THREE.Group(); root.add(front);
   for (const s of [-1, 1]) {
     const c = s * 2.6; kw.add(raw(2.7, 0.05, 0.6), '#e9d2bf', c, 0.754, -0.38, { r: 0.4 }); kw.add(raw(2.7, 0.76, 0.05), '#f7d9c8', c, 0, -0.62, { r: 0.8 });
-    if (s < 0) { for (const x of [-0.85, 0.05, 0.9]) { kw.push(c + x, 0.81, -0.32); kw.add(lathe([[0, 0], [0.24, 0], [0.3, 0.13], [0.32, 0.135], [0.32, 0.16], [0.28, 0.16], [0.23, 0.02], [0, 0.02]], 34), '#c98f58', 0, 0, 0, { k: K.wicker, r: 0.85 }); kw.pop(); const N = [[0, 0], [0.13, 1], [0.13, 2.2], [0.13, 3.4], [0.13, 4.6], [0.13, 5.8]]; N.forEach(([r, a], i) => CW.push([c + x + r * Math.cos(a), 0.99 + (i ? 0.015 : 0.11), -0.32 + r * Math.sin(a), -PI / 2 + 0.3, 0, a, 0.24])); }
+    if (s < 0) { for (const x of [-0.85, 0.05, 0.9]) { kw.push(c + x, 0.81, -0.32); kw.add(lathe([[0, 0], [0.24, 0], [0.3, 0.13], [0.32, 0.135], [0.32, 0.16], [0.28, 0.16], [0.23, 0.02], [0, 0.02]], 34), '#c98f58', 0, 0, 0, { k: K.basket, r: 0.85 }); kw.pop(); const N = [[0, 0], [0.13, 1], [0.13, 2.2], [0.13, 3.4], [0.13, 4.6], [0.13, 5.8]]; N.forEach(([r, a], i) => CW.push([c + x + r * Math.cos(a), 0.99 + (i ? 0.015 : 0.11), -0.32 + r * Math.sin(a), -PI / 2 + 0.3, 0, a, 0.24])); }
       kw.add(cyl(0.015, 0.62), '#edbf62', c - 0.4, 0.81, -0.42, gold); }
     else { // A tower of macarons and a cake stand
       const mcs = ['#f58aa6', '#ffb7c6', '#fff0c2', '#a9d18e', '#c9a7e8']; for (let r = 0; r < 7; r++) { const R = 0.2 - r * 0.027, n = Math.max(1, Math.round((R * TAU) / 0.1)); for (let i = 0; i < n; i++) { const a = (i * TAU) / n + r * 0.4; kw.add(lathe([[0, -0.034], [0.036, -0.032], [0.046, -0.009], [0.042, 0], [0.046, 0.009], [0.036, 0.032], [0, 0.034]], 16), mcs[(r + (i % 2)) % 5], c - 0.85 + R * Math.cos(a), 0.93 + r * 0.082, -0.33 + R * Math.sin(a), { r: 0.5, rx: 1.35, ry: -a + PI / 2, o: 'YXZ' }); } } kw.add(cyl(0.29, 0.03, 0.29, 0.01, 40), '#fff6ea', c - 0.85, 0.81, -0.33, { r: 0.2 }); kw.add(lathe([[0, 0.8], [0.2, 0], [0, 0]], 24), '#fff0dc', c - 0.85, 0.83, -0.33, { s: [0.8, 0.82, 0.8] });
@@ -107,7 +112,7 @@ export function buildShop(G, L) {
   for (const [Z, y, w, hh, c] of [[-2.1, 1.65, 0.8, 1.05, '#f6b7a9'], [-3.25, 1.8, 0.62, 0.8, '#ffe0a0'], [-4.2, 1.62, 0.62, 0.95, '#bcd9d2']]) { k.push(-W + 0.05, y, Z, PI / 2); k.add(slab(w, hh, 0.02, 0.05), '#d9a64c', 0, hh / 2, 0, gold); k.add(slab(w - 0.1, hh - 0.1, 0.01, 0.05), '#fff6ea', 0, hh / 2, 0.008, { r: 0.9 }); k.add(slab(w - 0.24, hh - 0.26, 0.01, 0.05), c, 0, hh / 2, 0.014, { r: 0.9 }); k.pop(); }
   const mat = dough; for (const [Z, y, s] of [[-2.1, 2.17, 0.46], [-3.25, 2.2, 0.32]]) { const c = mesh(G.croissantLite, mat); c.position.set(-W + 0.12, y, Z); c.rotation.y = PI / 2; c.scale.set(s, s, s * 0.35); root.add(c); }
   // Doormat and flour sacks
-  for (const [x, Z, s] of [[3.48, -4.5, 1], [2.92, -5.2, 0.85], [3.58, -5.3, 1]]) { k.add(lathe([[0, 0], [0.24, 0.01], [0.3, 0.12], [0.29, 0.42], [0.2, 0.56], [0.12, 0.6], [0.2, 0.68], [0.17, 0.7], [0, 0.62]], 26), '#f3e3cb', x, 0.02, Z, { s, r: 0.95, k: K.wicker }); }
+  for (const [x, Z, s] of [[3.48, -4.5, 1], [2.92, -5.2, 0.85], [3.58, -5.3, 1]]) sack(k, x, 0.02, Z, s, x);
 
   root.add(k.mesh(M)); const panes = gl.mesh(glass({ opacity: 0.1 })); panes.castShadow = false; panes.renderOrder = 3; root.add(panes);
 
@@ -115,6 +120,7 @@ export function buildShop(G, L) {
   const win = { croissant: new THREE.Group(), baguette: new THREE.Group() }; win.bite = { value: 0 }; const hero = mesh(G.croissant, croissantMat({ light: '#ffd888', mid: '#ee9d3a', dark: '#b2561b', scale: 0.7, coat: 0.7, bite: win.bite })); hero.scale.setScalar(0.46); win.croissant.add(hero);
   win.crumb = mesh(ball(1, 30), crumbMat()); win.crumb.scale.set(0.07, 0.17, 0.165); win.crumb.position.set(-0.3, 0.262, 0); win.crumb.rotation.z = 0.5; hero.add(win.crumb);
   const bg = mesh(baguette({ R: 0.064, seed: 2, nu: LITE ? 200 : 340, nv: LITE ? 56 : 88 }), baguetteMat({ flour: 0.45 })); bg.scale.setScalar(1.15); win.baguette.add(bg);
-  win.medals = [medal(L), medal(L)]; win.medals.forEach((m) => { m.scale.setScalar(0.088); root.add(m); }); root.add(win.croissant, win.baguette);
+  // Each prize: a ribbon tied round the bread, and the medal that hangs from its knot
+  win.medals = [medal(L), medal(L)]; win.straps = MEDAL === 'b' ? [] : [strap(hero.geometry, 0.46, { at: 0.125, from: PI, w: 0.05 }), strap(bg.geometry, 1.15, { at: 0.3, from: 0, w: 0.052, drop: 0.13 })]; win.straps.forEach((r, i) => (i ? win.baguette : win.croissant).add(r)); win.medals.forEach((m) => root.add(m)); root.add(win.croissant, win.baguette);
   return { root, uLit, win, front };
 }

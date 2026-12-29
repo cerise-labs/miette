@@ -1,24 +1,11 @@
 // Everything baked: the crust shader and the shapes the shop repeats.
 import { THREE, V3, M4, patch, phys, lin, LITE } from './core.js';
+import { unpack } from './unpack.js';
 
 /** Reads the file written by scripts/landing/bake-models.mjs. */
 export async function loadModels() {
-  const buf = await (await fetch(`models/characters${LITE ? '-lite' : ''}.bin`)).arrayBuffer();
-  const len = new DataView(buf).getUint32(0, true), base = 4 + len;
-  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), out = {};
-  for (const [name, h] of Object.entries(head)) {
-    const P = new Uint16Array(buf, base + h.P, h.n * 4), N = new Int8Array(buf, base + h.N, h.n * 4);
-    const pos = new Float32Array(h.n * 3), nor = new Float32Array(h.n * 3), fx = new Float32Array(h.n * 2);
-    for (let i = 0; i < h.n; i++) {
-      for (let q = 0; q < 3; q++) { pos[i * 3 + q] = h.lo[q] + (P[i * 4 + q] / 65535) * h.size; nor[i * 3 + q] = N[i * 4 + q] / 127; }
-      fx[i * 2] = P[i * 4 + 3] / 65535; fx[i * 2 + 1] = N[i * 4 + 3] / 127;
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aFx', new THREE.BufferAttribute(fx, 2));
-    g.setAttribute('uv', new THREE.BufferAttribute(h.UV === undefined ? new Float32Array(h.n * 2) : Float32Array.from(new Uint16Array(buf, base + h.UV, h.n * 2), (v) => v / 65535), 2));
-    g.setIndex(new THREE.BufferAttribute(h.n > 65535 ? new Uint32Array(buf, base + h.I, h.ni) : new Uint16Array(buf, base + h.I, h.ni), 1));
-    g.userData = { pivot: new V3(...h.pivot), at: h.at && new V3(...h.at) }; out[name] = g;
-  }
+  const b = new Uint8Array(await (await fetch(`models/figures${LITE ? '-lite' : ''}.bin`)).arrayBuffer()), len = new DataView(b.buffer).getUint32(0, true), out = {};
+  for (const [name, h] of Object.entries(JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + len))))) { const g = (out[name] = unpack(h, b, 4 + len + h.start)); g.userData = { pivot: new V3(...h.pivot), at: h.at && new V3(...h.at) }; }
   return out;
 }
 
@@ -31,25 +18,25 @@ const CREASE = 'float open=smoothstep(.12,.92,vFx.x);diffuseColor.rgb*=mix(vec3(
 export const croissantMat = ({ light = '#ffd684', mid = '#ec9a3a', dark = '#b4561a', scale = 1, coat = 0.45, bite, bake } = {}) => patch(phys({ color: '#fff', roughness: 0.42, clearcoat: LITE ? 0 : coat, clearcoatRoughness: 0.32, side: bite ? THREE.DoubleSide : THREE.FrontSide }), {
   uniforms: { ...(bite && { uBite: bite }), ...(bake && { uBake: bake }) }, vpars: FX, vert: 'vFx=aFx;', pars: FXF,
   color: `${bite ? 'if(uBite>.5&&(distance(vO,vec3(-.5,.0,0.))<.21||distance(vO,vec3(-.47,.22,.05))<.17||distance(vO,vec3(-.38,.36,-.03))<.1))discard;' : ''}float an=vQ.y*6.2831853;vec2 rr=vec2(cos(an),sin(an));float u=vQ.x*${(150 * scale).toFixed(1)};
-   float ln=fbm(vec3(u*.62,rr*1.5))*.6+n3(vec3(u*1.7,rr*2.2+5.))*.4;float pt=fbm(vec3(vQ.x*13.,rr*1.6+3.));
+   float wv=(n3(vec3(vQ.x*9.,rr*1.7))-.5)*7.,l1=fbm(vec3(u*.46+wv*.2,rr*1.2)),l2=n3(vec3(u*1.15+wv*.5,rr*1.5+5.)),l3=n3(vec3(u*2.7+wv,rr*2.6+9.));float ln=l1*.46+l2*.36+l3*.18,leaf=smoothstep(.5,.66,l2)*smoothstep(.36,.6,l1),gap=smoothstep(.33,.17,l2)*smoothstep(.62,.38,l1);float pt=fbm(vec3(vQ.x*13.,rr*1.6+3.));
    float bake=clamp(vFx.y*1.05+(pt-.5)*.7,0.,1.);
    vec3 k=mix(${lin(light)},${lin(mid)},smoothstep(.1,.62,bake));k=mix(k,${lin(dark)},smoothstep(.72,1.18,bake+(ln-.5)*.55)*.75);
-   k=mix(k,${lin(light)},smoothstep(.56,.74,ln)*.62);k=mix(k,${lin(dark)},smoothstep(.42,.27,ln)*.45);${bake ? `vec3 rw=mix(${lin('#fff3d4')},${lin('#efd3a0')},smoothstep(.15,1.,bake));rw=mix(rw,${lin('#ffe6a6')},smoothstep(.55,.72,ln)*.5);k=mix(rw,k,smoothstep(0.,1.,clamp(uBake*1.5-.5*(1.-vFx.y),0.,1.)));` : ''}diffuseColor.rgb=k;${CREASE}${bite ? `if(!gl_FrontFacing)diffuseColor.rgb=${lin('#ffe3a4')};` : ''}`,
-  rough: 'roughnessFactor=clamp(.4+.3*(ln-.5)+.18*(1.-bake),.2,.9);',
-  normal: `normal=bump(normal,ln,${(0.0045 / scale).toFixed(4)});`,
+   k=mix(k,${lin(light)},leaf*.62);k=mix(k,${lin(dark)},gap*.42);k*=.95+.1*l3;${bake ? `vec3 rw=mix(${lin('#fff3d4')},${lin('#efd3a0')},smoothstep(.15,1.,bake));rw=mix(rw,${lin('#ffe6a6')},smoothstep(.55,.72,ln)*.5);k=mix(rw,k,smoothstep(0.,1.,clamp(uBake*1.5-.5*(1.-vFx.y),0.,1.)));` : ''}diffuseColor.rgb=k;${bake ? CREASE.replace('vec3(.34,.15,.08)', 'mix(vec3(.74,.6,.44),vec3(.34,.15,.08),uBake)') : CREASE}${bite ? `if(!gl_FrontFacing)diffuseColor.rgb=${lin('#ffe3a4')};` : ''}`,
+  rough: 'roughnessFactor=clamp(.44+.34*(.5-l2)+.2*(1.-bake),.24,.9);',
+  normal: `normal=bump(normal,ln+.3*leaf-.35*gap,${(0.0062 / Math.sqrt(scale)).toFixed(4)}${bake ? '*mix(.3,1.,uBake)' : ''});`,
 });
 
 /** Honeycomb inside a bitten croissant. */
 export const crumbMat = () => patch(phys({ color: '#fff', roughness: 0.75 }), { color: `float c=fbm(vO*vec3(16.,16.,16.)),d=n3(vO*34.);float h=smoothstep(.42,.6,c*.6+d*.4);diffuseColor.rgb=mix(${lin('#d99a45')},${lin('#ffeebf')},h);`, normal: 'normal=bump(normal,h,.01);' });
 
 /** Country crust: golden struts, darker panels, a breath of flour. */
-export const crustMat = ({ light = '#ffcf7e', mid = '#eda244', dark = '#b9621f', flour = 0.5 } = {}) => patch(phys({ color: '#fff', roughness: 0.6, clearcoat: LITE ? 0 : 0.16, clearcoatRoughness: 0.5 }), {
+export const crustMat = ({ light = '#ffcf7e', mid = '#eda244', dark = '#b9621f', flour = 0.5, leaves = 0 } = {}) => patch(phys({ color: '#fff', roughness: 0.6, clearcoat: LITE ? 0 : 0.16, clearcoatRoughness: 0.5 }), {
   vpars: FX, vert: 'vFx=aFx;', pars: FXF,
-  color: `float a1=fbm(vO*9.),a2=fbm(vO*34.+3.);float up=vFx.y+(a1-.5)*.5;
-   vec3 k=mix(${lin(dark)},${lin(mid)},smoothstep(.05,.7,up));k=mix(k,${lin(light)},smoothstep(.72,1.2,up+(a2-.5)*.7));
-   k*=.88+.26*a2;float fl=smoothstep(.6,.78,fbm(vO*vec3(17.,11.,17.)+9.))*smoothstep(.5,.9,vFx.y);k=mix(k,${lin('#fff0d2')},fl*${flour.toFixed(2)});diffuseColor.rgb=k;${CREASE}`,
+  color: `float a1=fbm(vO*9.),a2=fbm(vO*34.+3.),${leaves ? 'sh=n3(vec3(vO.x*4.,vO.y*74.+a1*3.,vO.z*4.)),sf=n3(vec3(vO.x*12.+4.,vO.y*150.+a1*5.,vO.z*12.));' : 'sh=a2,sf=a1;'}float up=vFx.y+(a1-.5)*.34;
+   vec3 k=mix(${lin(dark)},${lin(mid)},smoothstep(.12,.58,up));k=mix(k,${lin(light)},smoothstep(.62,1.05,up+(sh-.5)*.5));
+   k*=.86+.16*a2+.14*sf;k=mix(k,${lin(dark)},smoothstep(.27,.12,sh)*${(leaves * 0.2).toFixed(2)}*smoothstep(.2,.7,vFx.y));k=mix(k,${lin(light)}*1.07,smoothstep(.62,.84,sh)*${(leaves * 0.45).toFixed(2)}*smoothstep(.3,.8,vFx.y));float fl=smoothstep(.6,.78,fbm(vO*vec3(17.,11.,17.)+9.))*smoothstep(.5,.9,vFx.y);k=mix(k,${lin('#fff0d2')},fl*${flour.toFixed(2)});diffuseColor.rgb=k;${CREASE}`,
   rough: 'roughnessFactor=clamp(.5+.35*(a2-.3),.3,.95);',
-  normal: 'normal=bump(normal,a2+.5*a1,.006);',
+  normal: `normal=bump(normal,${leaves ? '.6*a2+.35*a1+.3*sh+.16*sf,.0052' : 'a2+.5*a1,.006'});`,
 });
 
 /* The five cuts of a baguette, in units of its length: centre, half width (radians round the loaf), slant.

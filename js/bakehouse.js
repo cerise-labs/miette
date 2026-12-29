@@ -1,11 +1,11 @@
 // Behind the shop, at four in the morning: the bakehouse where croissants are made.
 // Built looking towards -z like the shop, then turned round so its door opens on the back yard.
 import { THREE, V3, Kit, K, PI, TAU, box, raw, lathe, cyl, ball, torus, tube, rod, slab, extrude, arch, rnd, mesh, std, LITE, canvasTex, cl, mix, seg, ss, sseg, back } from './core.js';
-import { worldMat, glass, gold, topiary, tree } from './world.js';
+import { worldMat, glass, gold, topiary, tree, sack } from './world.js';
 import { croissantMat, many } from './bread.js';
 import { Sheet, Roll, rawDough } from './dough.js';
 
-const GREEN = '#1f5a57', GREEN2 = '#2a6d69', WALL = '#ead0b6', WOOD = '#a9713f', IRON = '#2e2a33', CREAM = '#f3e3cb';
+const GREEN = '#1f5a57', GREEN2 = '#2a6d69', WALL = '#ead0b6', WOOD = '#a9713f', IRON = '#2e2a33';
 const paint = { k: K.paint, r: 0.38 }, wood = { k: K.wood, r: 0.55 }, met = { r: 0.35, m: 0.6 };
 export const BENCH = { x: 0.35, z: -2.75, y: 0.95 }, DOUGH = { x: 0.55, z: -2.72 }, OVEN = { x: 1.95, y: 1.14, z: -4.95 };
 
@@ -26,8 +26,8 @@ export function buildBakehouse(G) {
   }
   k.push(0, 3.28, 0.02); k.add(tube([[0, 0.12, 0], [0, 0.22, 0.14], [0, 0.18, 0.3], [0, 0.08, 0.32]], 0.016, 16, 7), IRON, 0, 0, 0, met); k.add(lathe([[0.02, 0.1], [0.06, 0.08], [0.2, -0.04], [0.195, -0.05], [0.05, 0.05], [0, 0.06]], 26), GREEN2, 0, 0, 0.32, { r: 0.35 }); k.add(ball(0.07, 14), '#ffd79a', 0, -0.03, 0.32, { g: 5 }); k.pop();
   // Flour sacks, crates and logs for the fire
-  const sack = (x, z, s, r = 0) => k.add(lathe([[0, 0], [0.24, 0.01], [0.3, 0.12], [0.29, 0.42], [0.2, 0.56], [0.12, 0.6], [0.2, 0.68], [0.17, 0.7], [0, 0.62]], 24), CREAM, x, -0.04, z, { s, ry: r, r: 0.95, k: K.wicker });
-  sack(2.35, 0.75, 1.05); sack(2.95, 0.62, 0.95, 1); sack(2.7, 1.25, 0.9, 2);
+  const bag = (x, z, s, r = 0) => sack(k, x, -0.04, z, s, r);
+  bag(2.35, 0.75, 1.05); bag(2.95, 0.62, 0.95, 1); bag(2.7, 1.25, 0.9, 2);
   const crate = (x, y, z, r) => { k.push(x, y, z, r); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { k.add(raw(0.8, 0.12, 0.025), '#b98353', 0, 0.02 + i * 0.145, s * 0.25, wood); k.add(raw(0.025, 0.12, 0.5), '#b98353', s * 0.39, 0.02 + i * 0.145, 0, wood); } k.add(raw(0.78, 0.03, 0.5), '#8c5f3c', 0, 0, 0, wood); k.pop(); };
   crate(-2.5, -0.06, 0.75, 0.1); crate(-2.42, 0.4, 0.72, -0.12); crate(-3.35, -0.06, 0.85, 0.3); for (let i = 0; i < 15; i++) { const r = Math.floor(i / 5); k.add(cyl(0.085, 0.62, 0.085, 0.006, 12), i % 3 ? '#8a5f45' : '#a5785a', -4.35 + (i % 5) * 0.175 + (r % 2) * 0.08, 0.03 + r * 0.155, 0.95, { rx: PI / 2, k: K.wood, r: 0.9 }); }
   topiary(k, 1.42, 0.7, 0.9, '#b9a2a8'); tree(k, -7.6, 3.4, 1.2, '#7b9a7d');
@@ -38,7 +38,7 @@ export function buildBakehouse(G) {
   const wall = (x, z, w, ry) => { k.push(x, 0, z, ry); k.add(raw(w, 3.72, 0.06), '#f2dcc2', 0, 0, 0, { r: 0.85 }); k.add(raw(w, 1.95, 0.1), '#fbf3e6', 0, 0, 0, { k: K.metro, r: 0.22 }); k.add(raw(w, 0.09, 0.115), GREEN, 0, 1.95, 0, { r: 0.25 }); k.add(raw(w, 0.16, 0.12), GREEN, 0, 0.02, 0, { r: 0.25 }); k.pop(); };
   wall(0, -5.52, 7.7, 0); wall(-3.82, -2.9, 5.3, PI / 2); wall(3.82, -2.9, 5.3, -PI / 2);
   // Way back to the shop
-  k.push(-3.05, 0, -5.48); k.add(arch(1.16, 2.3, 0.09), GREEN, 0, 0, 0, paint); k.add(arch(0.94, 2.3, 0.03), '#8f5a35', 0, 0, 0.085, { g: 0.12 }); k.pop();
+  k.push(-3.05, 0, -5.48); k.add(arch(1.16, 2.3, 0.09), GREEN, 0, 0, 0, paint); k.add(arch(0.94, 2.3, 0.03), '#b07647', 0, 0, 0.085, { k: K.wood, r: 0.5 }); for (const q of [-0.157, 0.157]) k.add(raw(0.012, 2.62, 0.004), '#5f3a20', q, 0.02, 0.116, { r: 0.9 }); for (const y of [0.45, 1.95]) k.add(slab(0.8, 0.13, 0.015, 0.02, 0.006, 4), '#a06a3e', 0, y, 0.114, { k: K.wood, r: 0.5 }); k.add(ball(0.045, 14), '#e2b04c', 0.36, 1.15, 0.165, gold); k.add(cyl(0.012, 0.05), '#e2b04c', 0.36, 1.15, 0.115, { ...gold, rx: PI / 2 }); k.pop();
 
   /* oven: two decks; the lower one really opens */
   const { x: ox, y: oy } = OVEN, E = '#efdcc4', en = { r: 0.24 };
@@ -50,7 +50,7 @@ export function buildBakehouse(G) {
 
   /* workbench */
   const { x: bx, z: bz, y: T } = BENCH; k.add(box(3.3, 0.09, 1.16, 0.02), '#e6bd86', bx, T - 0.09, bz, { k: K.wood, r: 0.5 }); k.add(box(3.1, 0.12, 0.98, 0.01), '#c08a55', bx, T - 0.21, bz, wood); for (const a of [-1, 1]) for (const b of [-1, 1]) k.add(box(0.13, T - 0.2, 0.13, 0.015), '#b98353', bx + a * 1.45, 0.02, bz + b * 0.42, wood); k.add(box(3.0, 0.05, 0.68, 0.01), '#b98353', bx, 0.26, bz + 0.1, wood);
-  for (const [x, r, c] of [[-0.7, 0.2, '#e9f0ee'], [-0.2, 0.16, '#f3c4b8'], [1.12, 0.22, '#d9a64c']]) k.add(lathe([[0, 0], [r * 0.5, 0], [r, r * 0.75], [r * 0.95, r * 0.78], [r * 0.45, 0.03], [0, 0.03]], 26), c, bx + x, 0.31, bz + 0.1, { r: 0.3, m: c === '#d9a64c' ? 0.6 : 0 }); k.add(lathe([[0, 0], [0.24, 0.01], [0.3, 0.12], [0.29, 0.42], [0.2, 0.56], [0.12, 0.6], [0.2, 0.68], [0.17, 0.7], [0, 0.62]], 24), CREAM, bx + 0.65, 0.312, bz + 0.1, { s: 0.54, ry: 1, r: 0.95, k: K.wicker }); // the small flour sack sits on the shelf, under the table top
+  for (const [x, r, c] of [[-0.7, 0.2, '#e9f0ee'], [-0.2, 0.16, '#f3c4b8'], [1.12, 0.22, '#d9a64c']]) k.add(lathe([[0, 0], [r * 0.5, 0], [r, r * 0.75], [r * 0.95, r * 0.78], [r * 0.45, 0.03], [0, 0.03]], 26), c, bx + x, 0.31, bz + 0.1, { r: 0.3, m: c === '#d9a64c' ? 0.6 : 0 }); sack(k, bx + 0.65, 0.312, bz + 0.1, 0.52, 1); // the small flour sack sits on the shelf, under the table top
   // Ingredients at the quiet end
   k.push(-0.92, T, bz + 0.1); k.add(lathe([[0, 0], [0.1, 0], [0.19, 0.13], [0.18, 0.135], [0.09, 0.02], [0, 0.02]], 30), '#cfe0dd', 0, 0, -0.18, { r: 0.25 }); for (let i = 0; i < 5; i++) k.add(ball(0.05, 14), i % 2 ? '#f3d3b3' : '#fff1df', 0.075 * Math.cos(i * 1.257), 0.09 + (i === 4 ? 0.05 : 0), -0.18 + 0.075 * Math.sin(i * 1.257), { s: [0.85, 1.1, 0.85], r: 0.5 }); k.add(slab(0.3, 0.2, 0.01, 0.004).rotateX(-PI / 2), '#fff8ec', 0.02, 0.002, 0.2, { ry: 0.25, r: 0.8 }); k.add(box(0.22, 0.075, 0.11, 0.012), '#ffd766', 0.02, 0.008, 0.2, { ry: 0.25, r: 0.4 }); k.add(box(0.03, 0.074, 0.11, 0.005), '#ffe08a', 0.155, 0.008, 0.12, { ry: 0.6, rz: -0.35, r: 0.4 }); k.pop();
   // Rack of trays, utensils and jars

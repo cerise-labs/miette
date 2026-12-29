@@ -19,11 +19,36 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
-<noscript><style>#loader,#stage,#track,#lang{display:none}.chap{position:static!important;opacity:1!important;visibility:visible!important;width:auto!important;padding:40px 24px 0}.hint{display:none}</style></noscript>
+<link rel="preload" as="image" type="image/webp" href="img/first-tall.webp" media="(max-aspect-ratio: 9/10)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="img/first-wide.webp" media="(min-aspect-ratio: 9/10)" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/Fraunces_700Bold.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/Nunito_700Bold.woff2" crossorigin>
+<noscript><style>#loader,#stage,#poster,#track,#lang{display:none}.chap{position:static!important;opacity:1!important;visibility:visible!important;width:auto!important;padding:40px 24px 0}.hint{display:none}</style></noscript>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}</script>
+<script type="module" src="js/hello.js"></script>
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="vendor/three/three.module.min.js" fetchpriority="low">
+<link rel="modulepreload" href="js/core.js" fetchpriority="low">
+<link rel="modulepreload" href="js/text.js">
+<link rel="modulepreload" href="js/bread.js" fetchpriority="low">
+<link rel="modulepreload" href="js/unpack.js" fetchpriority="low">
+<link rel="modulepreload" href="js/characters.js" fetchpriority="low">
+<link rel="modulepreload" href="js/light.js" fetchpriority="low">
+<link rel="modulepreload" href="js/street.js" fetchpriority="low">
+<link rel="modulepreload" href="js/medals.js" fetchpriority="low">
+<link rel="modulepreload" href="js/shop.js" fetchpriority="low">
+<link rel="modulepreload" href="js/terrace.js" fetchpriority="low">
+<link rel="modulepreload" href="js/bakehouse.js" fetchpriority="low">
+<link rel="modulepreload" href="js/dough.js" fetchpriority="low">
+<link rel="modulepreload" href="js/paris.js" fetchpriority="low">
+<link rel="modulepreload" href="js/sketch.js" fetchpriority="low">
+<link rel="modulepreload" href="js/world.js" fetchpriority="low">
+<link rel="modulepreload" href="vendor/three/geometries/RoundedBoxGeometry.js" fetchpriority="low">
+<script>for(const f of [`figures${matchMedia("(pointer:coarse)").matches||innerWidth<800?"-lite":""}.bin`,"letters.json","paris.json"]){const l=document.createElement("link");l.rel="preload";l.as="fetch";l.crossOrigin="anonymous";l.href="models/"+f;document.head.append(l)}</script>
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
+<div id="poster" aria-hidden="true"></div>
 <div id="loader" role="status"><i></i><span data-t="loading">Warming up the oven…</span></div>
 
 <header>

@@ -3,13 +3,23 @@ import { THREE, V3, V2, PI, TAU, cl, mix, ss, patch, phys, std, mesh, lin, lathe
 import { croissantMat, crustMat } from './bread.js';
 
 const wool = (c, sheen = '#ffd9e2') => patch(phys({ color: c, roughness: 0.92, sheen: LITE ? 0 : 0.8, sheenRoughness: 0.5, sheenColor: new THREE.Color(sheen).multiplyScalar(0.35) }), {
-  color: 'float w=fbm(vO*60.);diffuseColor.rgb*=.84+.32*w;', normal: 'normal=bump(normal,w,.006);' });
+  color: 'float w=fbm(vO*110.)*.7+n3(vO*38.)*.3;diffuseColor.rgb*=.8+.4*w;', normal: 'normal=bump(normal,w,.0034);' });
+/** Hand-knitted wool: columns of little V stitches. */
+const knit = (c, sheen, sx, sy) => { const m = patch(phys({ color: c, roughness: 0.95, sheen: LITE ? 0 : 0.7, sheenRoughness: 0.55, sheenColor: new THREE.Color(sheen).multiplyScalar(0.35), side: THREE.DoubleSide }), { uniforms: { uS: { value: new V2(sx, sy) } },
+  color: 'vec2 q=vQ*uS;float cx=fract(q.y)-.5,ry=fract(q.x+abs(cx)*.95),fw=clamp(1.4-length(fwidth(q))*2.2,0.,1.);float st=smoothstep(0.,.3,ry)*smoothstep(1.,.7,ry)*smoothstep(.5,.36,abs(cx))*smoothstep(0.,.1,abs(cx));st=mix(.62,st,fw);float fz=fbm(vO*95.);diffuseColor.rgb*=(.5+.62*st)*(.86+.3*fz);', normal: 'normal=bump(normal,st*fw+fz*.35,.0075);' }); m.customProgramCacheKey = () => 'knit'; return m; };
+/** Loose ends along the last row of a scarf. */
+function fringe(o, mat, n, len, r) {
+  const g = o.geometry, p = g.attributes.position, uv = g.attributes.uv, hi = 1 - 1e-3, end = [], prev = []; let near = 0; for (let i = 0; i < p.count; i++) if (uv.getX(i) < hi) near = Math.max(near, uv.getX(i));
+  for (let i = 0; i < p.count; i++) { const u = uv.getX(i), v = [uv.getY(i), new V3().fromBufferAttribute(p, i)]; if (u >= hi) end.push(v); else if (u > near - 1e-3) prev.push(v); }
+  const at = (rows, v) => { const a = rows.filter((q) => Math.abs(q[0] - v) < 0.09), s = new V3(); a.forEach((q) => s.add(q[1])); return s.multiplyScalar(1 / Math.max(1, a.length)); }, geo = new THREE.CapsuleGeometry(r, len, 2, 6).translate(0, -len / 2, 0); geo.setAttribute('aFx', new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count * 2).fill(1), 2));
+  for (let i = 0; i < n; i++) { const v = 0.06 + (0.88 * i) / (n - 1), a = at(end, v), d = a.clone().sub(at(prev, v)).normalize(), m = mesh(geo, mat); m.position.copy(a); m.quaternion.setFromUnitVectors(new V3(0, -1, 0), d); m.rotateZ(0.16 * Math.sin(i * 2.4)); m.scale.y = 0.85 + 0.25 * ((i * 0.618) % 1); o.add(m); }
+}
 const FXV = { vpars: 'attribute vec2 aFx;varying vec2 vFx;', vert: 'vFx=aFx;', pars: 'varying vec2 vFx;' };
 const gloss = (c, r = 0.25) => phys({ color: c, roughness: r, clearcoat: LITE ? 0 : 0.8, clearcoatRoughness: 0.15 });
 
 /** Soft beret that sags to one side. */
 function beret(R, color, sag = 0.2) {
-  const prof = new THREE.SplineCurve([[0, 0.4], [0.3, 0.395], [0.62, 0.34], [0.88, 0.2], [1, 0.04], [0.93, -0.08], [0.76, -0.12], [0.62, -0.13], [0.57, -0.2], [0.5, -0.22]].map((a) => new V2(...a)));
+  const prof = new THREE.SplineCurve([[0, 0.4], [0.3, 0.395], [0.62, 0.34], [0.88, 0.2], [1, 0.04], [0.93, -0.08], [0.76, -0.12], [0.62, -0.13], [0.55, -0.15], [0.48, -0.13]].map((a) => new V2(...a)));
   const g = new THREE.PlaneGeometry(1, 1, 64, 40), p = g.attributes.position, uv = g.attributes.uv, v = new V2();
   for (let i = 0; i < p.count; i++) {
     const a = uv.getX(i) * TAU, t = 1 - uv.getY(i); prof.getPoint(t, v);
@@ -59,7 +69,7 @@ function face(G, id, group, { ink, blush, mini, miniScale, miniMat, wide }) {
   for (const i of [0, 1]) {
     F.eyes.push(put(`eye${i}`, dark)); const at = G[`${id}.eye${i}`].userData.at, w = new THREE.Group(); w.position.copy(at); const e = mesh(ball(1, 26), dark, false); e.scale.set(wide * 0.82, wide * 1.12, wide * 0.5); w.add(e);
     const hl = mesh(ball(1, 12), new THREE.MeshBasicMaterial({ color: '#fff' }), false, false); hl.scale.setScalar(wide * 0.27); hl.position.set(wide * 0.26, wide * 0.44, wide * 0.42); w.add(hl); w.scale.setScalar(1e-4); group.add(w); F.open.push(w);
-    const b = put(`blush${i}`, std({ color: blush, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); const c = mesh(mini, miniMat, false); c.scale.setScalar(miniScale); c.position.copy(b.position); c.position.y += miniScale * -0.08; c.position.z += miniScale * 0.14; c.rotation.set(-0.1, i ? 0.35 : -0.35, i ? -0.12 : 0.12); group.add(c);
+    const b = put(`blush${i}`, std({ color: blush, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); const c = mesh(mini, miniMat, false); c.scale.setScalar(miniScale); const bn = b.geometry.attributes.normal, nrm = new V3(); for (let j = 0; j < bn.count; j++) nrm.add(new V3().fromBufferAttribute(bn, j)); nrm.normalize(); c.quaternion.setFromUnitVectors(new V3(0, 0, 1), nrm); c.rotateZ(i ? -0.14 : 0.14); c.scale.set(miniScale, miniScale, miniScale * 0.5); c.position.copy(b.position).addScaledVector(nrm, miniScale * 0.13).add(new V3(0, miniScale * -0.13, 0)); group.add(c);
   }
   /** talk 0..1 opens the mouth, wide 0..1 swaps happy arcs for round eyes */
   F.set = (talk, wd = 0) => { F.mouth.scale.set(mix(1, 0.9, talk), mix(1, 0.62, talk), 1); F.eyes.forEach((e) => { e.visible = wd < 0.5; e.scale.set(1, 1 - wd, 1); }); F.open.forEach((o) => { const k = ss(cl(wd * 2 - 0.6)); o.visible = k > 0.01; o.scale.set(k, k, k); }); };
@@ -111,7 +121,7 @@ export class Miette {
     this.arms = [-1, 1].map(() => { const l = new Limb(0.021, skin); body.add(l.mesh); return l; }); this.hands = [0, 1].map(() => { const h = mitt(0.05, skin); body.add(h); return h; });
     this.legs = [-1, 1].map(() => { const l = new Limb(0.027, skin, new V3(0, 0.02, 0.05)); root.add(l.mesh); return l; });
     this.shoes = [0, 1].map(() => { const s = mesh(ball(0.07, 20), skin); s.scale.set(0.82, 0.68, 1.35); root.add(s); return s; });
-    this.shoulder = [new V3(-0.42, 0.28, 0.1), new V3(0.4, 0.3, 0.12)]; this.h = [new V3(-0.62, 0.42, 0.2), new V3(0.64, 0.5, 0.2)]; this.roll = [0, 0]; this.a = new V3(); this.b = new V3();
+    this.shoulder = [new V3(-0.33, 0.25, 0.0), new V3(0.31, 0.27, 0.0)]; this.h = [new V3(-0.62, 0.42, 0.2), new V3(0.64, 0.5, 0.2)]; this.roll = [0, 0]; this.a = new V3(); this.b = new V3();
   }
   /** h: hand targets (body space). lean, hop, talk, wide in 0..1 */
   pose(t, { talk = 0, wide = 0, hop = 0, lean = 0, bow = 0 } = {}) {
@@ -126,11 +136,11 @@ export class Miette {
 export class Gustave {
   constructor(G, screen) {
     const root = (this.root = new THREE.Group()), body = (this.body = new THREE.Group()); root.add(body);
-    const tone = { light: '#ffcb6c', mid: '#e99c37', dark: '#b05a1b' }, crust = crustMat(tone), arm = crustMat({ ...tone, flour: 0.2 }), red = wool('#d8283a', '#ff7a80'); red.side = THREE.DoubleSide;
-    body.add(mesh(G['gustave.body'] || G['gustave.bodyLite'], crust)); for (const n of ['scarf', 'knot']) body.add(mesh(G[`gustave.${n}`], red));
-    this.tails = [0, 1].map((i) => { const o = mesh(G[`gustave.tail${i}`], red); o.position.copy(G[`gustave.tail${i}`].userData.pivot); body.add(o); return o; });
+    const tone = { light: '#ffcb6c', mid: '#e99c37', dark: '#b05a1b' }, crust = crustMat({ ...tone, leaves: 0.55 }), arm = crustMat({ ...tone, flour: 0.2, leaves: 0.35 }), wrap = (n, sx, sy) => { const o = mesh(G[`gustave.${n}`], knit('#dc2a3c', '#ff7a80', sx, sy)); body.add(o); return o; }, yarn = wool('#dc2a3c', '#ff7a80');
+    body.add(mesh(G['gustave.body'] || G['gustave.bodyLite'], crust)); wrap('scarf', 64, 19); wrap('knot', 7, 14);
+    this.tails = [0, 1].map((i) => { const o = wrap(`tail${i}`, 17, 7); o.position.copy(G[`gustave.tail${i}`].userData.pivot); fringe(o, yarn, LITE ? 5 : 7, 0.05, 0.0075); return o; });
     this.face = face(G, 'gustave', body, { ink: '#2a0f0c', blush: '#ffab84', mini: G.croissantLite, miniScale: 0.064, miniMat: croissantMat({ light: '#ffb35c', mid: '#ee7f2c', dark: '#b4501a', scale: 0.35, coat: 0.2 }), wide: 0.036 });
-    this.beret = beret(0.315, '#4a393d', 0.22); this.beret.position.set(-0.045, 1.895, 0); this.beret.rotation.set(-0.05, 0, 0.2); body.add(this.beret);
+    this.beret = beret(0.315, '#4a393d', 0.22); this.beret.position.set(-0.03, 1.872, 0); this.beret.rotation.set(-0.05, 0, 0.2); body.add(this.beret);
     this.arms = [0, 1].map(() => { const l = new Limb(0.042, arm, undefined, 0.036); body.add(l.mesh); return l; }); this.hands = [0, 1].map(() => { const h = mitt(0.066, arm); body.add(h); return h; });
     this.shoulder = [new V3(-0.24, 1.0, 0.1), new V3(0.24, 1.0, 0.1)]; this.h = [new V3(-0.62, 1.12, 0.22), new V3(0.6, 1.2, 0.25)]; this.roll = [0, 0]; this.a = new V3(); this.phoneAt = new V3(0.01, 0.16, 0.075); this.phoneRot = new THREE.Euler(-0.12, -0.25, -0.06);
     this.flag = flag(); this.phone = phone(screen); this.latte = latte(); this.latte.scale.setScalar(0.12); body.add(this.flag, this.phone, this.latte);
