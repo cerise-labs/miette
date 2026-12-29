@@ -23,7 +23,7 @@ const sel = document.getElementById('lang');
 for (const [k, v] of Object.entries(LANGS)) sel.add(new Option(v, k));
 document.querySelectorAll('[data-fr]').forEach((e) => (e.textContent = ORDER[e.dataset.fr]));
 function setLang(l) {
-  lang = l; document.documentElement.lang = l === 'zh' ? 'zh-Hans' : l; document.title = `Miette · ${T[l].title}`; sel.value = l;
+  lang = l; document.documentElement.lang = l === 'zh' ? 'zh-Hans' : l; document.title = `Paris Bakery Map · ${T[l].title}`; sel.value = l;
   document.querySelectorAll('[data-t]').forEach((e) => (e.textContent = (T[l][e.dataset.t] ?? T.en[e.dataset.t]).replace('{n}', total)));
   document.getElementById('privacy').href = `https://miette-paris.github.io/privacy.html?lang=${l}`;
   terrace?.paint(T[l]); showClasses();
