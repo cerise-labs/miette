@@ -134,3 +134,13 @@ footer a { color: inherit; }
 .fact p { margin: 0; }
 @media (max-width: 760px) { .rank th, .rank td { padding: 10px 8px; } .fact { grid-template-columns: 64px 1fr; gap: 16px; } }
 footer .langs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+/* Pages by arrondissement */
+.shops { list-style: none; padding: 0; margin: 28px 0 16px; display: grid; gap: 14px; }
+.shops .card { padding: 20px 22px; }
+.shops h2 { font-size: 1.3rem; margin-bottom: 2px; }
+.prizes { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.prizes li { background: var(--bg); border: 1px solid var(--border); border-radius: 18px; padding: 5px 13px; font-size: 0.95rem; }
+.prizes .gold { background: var(--peach); border-color: var(--peach); font-weight: 700; }
+.prizes a { color: inherit; }
+.shops + .note { margin-bottom: 48px; }
