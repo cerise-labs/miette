@@ -18,7 +18,7 @@ const STORES = { 'App Store': '', 'Google Play': '' };
 for (const [name, url] of Object.entries(STORES)) if (url) { const box = document.getElementById('stores'), a = Object.assign(document.createElement('a'), { className: 'store', href: url, textContent: name }); box.querySelector('.pill')?.remove(); box.insertBefore(a, document.getElementById('again')); const cta = document.getElementById('cta'); delete cta.dataset.t; cta.textContent = name; cta.href = url; }
 
 /* ---------- language ---------- */
-let lang = 'en', shotImg = null, noteDrawn = -1, terrace = null, classes = [], total = 222;
+let lang = 'en', shotImg = null, noteDrawn = -1, terrace = null, classes = [], total = 225;
 const sel = document.getElementById('lang');
 for (const [k, v] of Object.entries(LANGS)) sel.add(new Option(v, k));
 document.querySelectorAll('[data-fr]').forEach((e) => (e.textContent = ORDER[e.dataset.fr]));
