@@ -1,7 +1,7 @@
 // The Paris around the bakery, drawn in ink and watercolour like a sketchbook.
 // Everything here is flat pictures painted once in a canvas, in two lights: the
 // bakery is the only building modelled in 3D, so it stands out and the rest weighs nothing.
-import { THREE, PI, TAU, LITE } from './core.js';
+import { THREE, PI, TAU, LITE, breathe } from './core.js';
 
 let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, pick = (a) => a[Math.floor(rnd() * a.length)];
 const DAY = { ink: 'rgba(98,56,68,', wall: ['#f4dac6', '#efcdb9', '#f7e4d0', '#ebc7b7', '#f2d5ca', '#ead6d2'], roof: ['#a7adcb', '#b4b6d2', '#99a2c3'], glass: '#a9a6c6', dormer: '#ecd0c0', lit: ['#ffd990', '#ffcf82', '#ffe3ab'], few: 0.9, glow: 0.12, shutter: 'rgba(126,172,168,.6)', door: '#8fb0a8', stack: '#dba48e', pot: '#c97f62', washes: ['255,248,238', '190,128,122'], shop: '#8f6d86', slat: '#b79bb0' };
@@ -59,7 +59,8 @@ const paper = ([day, night], haze) => new THREE.ShaderMaterial({
   fragmentShader: 'varying vec2 v;varying float y;uniform sampler2D d,k;uniform float n,z;uniform vec3 a;void main(){vec4 p=texture2D(d,v),q=texture2D(k,v);if(max(p.a,q.a)<.5)discard;float m=clamp(z+.22*(1.-y)*(1.-n),0.,1.);gl_FragColor=vec4(mix(mix(p.rgb,q.rgb*vec3(.72,.76,.9),n),a,m*mix(1.,.45,n)),1.);}',
 });
 
-export function buildSketch() {
+export async function buildSketch() {
+  await breathe();
   const street = new THREE.Group(), roofs = new THREE.Group(), RW = 3072, RH = 860, plane = (w, h, mat, x, y, z, ry = 0, off = 0, rep = 1) => { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, off + uv.getX(i) * rep); const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); m.rotation.y = ry; return m; };
   const row = pictures(RW, RH, 1, 91, (P) => { let x = 0; while (x < RW - 12) { const left = RW - x, w = left < 330 ? left : 170 + rnd() * 150; house(P, x + 3, RH - 2, w - 6, 470 + rnd() * 190); x += w; } laundry(P, 700, 940, 420); laundry(P, 1980, 2230, 380); P.line(0, RH - 3, RW, RH - 3, 0.8, 3); });
   const long = (w, h) => (w / h) * (RH / RW); // how many times the drawing fits
@@ -72,6 +73,7 @@ export function buildSketch() {
   street.add(plane(NW, NH, paper(door, 0.0), 8.9, NH / 2, 0.03), plane(NW, NH, paper(back, 0.05), 8.9, NH / 2, -6.62, PI)); const body = new THREE.Mesh(new THREE.BoxGeometry(NW - 0.25, 9.4, 6.5), paper(blank, 0.05)); body.position.set(8.9, 4.7, -3.3); street.add(body);
   const T = pictures(460, 1080, 1, 5, (P) => tower(P, 230, 1070, 990)); street.add(plane(9.6, 22.5, paper(T, 0.5), -10.5, 11, -56));
   // The rooftop view: one row of roofs behind another, paler and paler, up to the horizon
+  await breathe();
   for (const [z, h, haze, off] of [[-19, 12.2, 0.08, 0.3], [-28, 14.6, 0.24, 0.72], [-39, 17.4, 0.42, 0.05], [-53, 21, 0.58, 0.5]]) roofs.add(plane(150, h, paper(row, haze), 0, h / 2 - 0.4, z, 0, off, long(150, h))); roofs.add(plane(15, 35, paper(T, 0.5), -21, 16.5, -58));
   return { street, roofs, /** night 0..1, sky: the colour of the air */ pose: (night, sky) => { light.value = night; air.value.copy(sky); } };
 }

@@ -24,10 +24,18 @@ export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || 
 // Phones and tablets: same scene, less work
 export const LITE = matchMedia('(pointer:coarse)').matches || innerWidth < 800 || (DEV && Q.has('ligera'));
 
+/** Hands the turn back to the browser every few milliseconds, so the phone answers while the scene is being built. */
+let turn = performance.now();
+const give = () => globalThis.scheduler?.yield ? scheduler.yield() : new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); });
+export const breathe = async () => { if (performance.now() - turn < 6) return; await give(); turn = performance.now(); };
+
 export const canvas = document.getElementById('stage');
 export let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  // Without a graphics card the scene would crawl and freeze the page: those visitors get the plain version, with every text
+  const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  if (info && /swiftshader|llvmpipe|softpipe|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) throw new Error('No graphics card: plain version');
 } catch (e) {
   document.body.classList.add('nogl');
   throw e;

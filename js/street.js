@@ -1,5 +1,5 @@
 // The corner bakery seen from the street, at dawn.
-import { THREE, Kit, K, PI, TAU, box, raw, lathe, cyl, ball, torus, tube, rod, extrude, slab, mesh, std, canvasTex } from './core.js';
+import { THREE, Kit, K, PI, TAU, box, raw, lathe, cyl, ball, torus, tube, rod, extrude, slab, mesh, std, canvasTex, breathe } from './core.js';
 import { worldMat, glass, sign, gold, tree, topiary, flowers } from './world.js';
 import { baguette, baguetteMat, lean, croissantMat, many } from './bread.js';
 
@@ -9,9 +9,10 @@ export const DOOR = { w: 0.78, h: 2.5, z: -0.12 }; // half width, height
 const GREEN = '#1f5a57', GREEN2 = '#2a6d69', STONE = '#f2dcc4', IRON = '#2e2a33', CREAM = '#fff1df', PINK = '#f29aa8';
 const paint = { k: K.paint, r: 0.38 };
 
-export function buildStreet(G, L) {
+export async function buildStreet(G, L) {
   const root = new THREE.Group(), uLit = { value: 0.3 }, M = worldMat(uLit), k = new Kit(), gl = new Kit(), far = new Kit();
 
+  await breathe();
   /* ---------- ground ---------- */
   k.add(new THREE.PlaneGeometry(40, 3.6, 1, 1).rotateX(-PI / 2), '#cfb3a6', 0, 0, 1.6, { k: K.asphalt, r: 0.72 });
   k.add(new THREE.PlaneGeometry(9.2, 30).rotateX(-PI / 2), '#b79f97', -8.9, -0.1, -15.2, { k: K.cobble, r: 0.6 });
@@ -19,14 +20,17 @@ export function buildStreet(G, L) {
   k.add(new THREE.PlaneGeometry(60, 30, 1, 1).rotateX(-PI / 2), '#a48f8b', 0, -0.13, 18.3, { k: K.cobble, r: 0.6 });
   k.add(new THREE.PlaneGeometry(130, 130).rotateX(-PI / 2), '#b79f97', 0, -0.16, -8, { k: K.cobble, r: 0.6 });
 
+  await breathe();
   /* ---------- shop front: painted wood ---------- */
   const Z = 0.1;
   k.add(box(8.6, 0.12, 0.34, 0.02), '#c9b3a4', 0, 0, 0.02, { r: 0.8 });
   const panel = (x, y, w, h, z = Z + 0.05) => { k.add(slab(w, h, 0.012, 0.03, 0.008, 4), GREEN2, x, y + h / 2, z, paint); k.add(slab(w - 0.09, h - 0.09, 0.01, 0.022, 0.012, 4), GREEN, x, y + h / 2, z + 0.022, paint); };
+  await breathe();
   for (const x of [-4.14, 4.14, -1.05, 1.05]) {
     k.add(box(0.34, 2.96, 0.24, 0.012), GREEN, x, 0.1, Z - 0.04, paint); panel(x, 0.2, 0.26, 0.5, Z + 0.075); panel(x, 0.82, 0.26, 1.86, Z + 0.075);
     k.add(box(0.4, 0.1, 0.3, 0.02), GREEN2, x, 2.94, Z - 0.03, paint); k.add(box(0.4, 0.14, 0.3, 0.02), GREEN2, x, 0.1, Z - 0.03, paint); k.add(cyl(0.035, 0.02, 0.035, 0.006), '#e9b85a', x, 2.83, Z + 0.1, { ...gold, rx: PI / 2 });
   }
+  await breathe();
   for (const s of [-1, 1]) {
     const cx = s * 2.6, w = 2.76;
     k.add(box(w, 0.66, 0.16, 0.01), GREEN, cx, 0.1, Z - 0.05, paint); for (const q of [-0.92, 0, 0.92]) panel(cx + q, 0.17, 0.82, 0.48, Z + 0.02);
@@ -37,27 +41,35 @@ export function buildStreet(G, L) {
     gl.add(new THREE.PlaneGeometry(w, 2.2), '#ffffff', cx, 1.88, Z + 0.01);
     awning(k, cx + s * 0.08, 2.98, Z + 0.1, w - 0.06);
   }
+  await breathe();
   /* door frame and transom; the leaves are separate so they can open */
   k.add(raw(1.74, 0.1, 0.2), GREEN, 0, DOOR.h + 0.02, -0.02, paint); k.add(raw(1.74, 0.1, 0.2), GREEN, 0, 2.984, -0.02, paint); for (const s of [-1, 1]) k.add(raw(0.08, 2.96, 0.34), GREEN, s * (DOOR.w + 0.05), 0.02, -0.06, paint);
   gl.add(new THREE.PlaneGeometry(1.56, 0.36), '#ffffff', 0, 2.8, -0.02); for (const q of [-0.4, 0, 0.4]) k.add(raw(0.03, 0.4, 0.05), GREEN, q, 2.6, -0.02, paint);
   k.add(box(1.7, 0.06, 0.62, 0.02), '#e3cfc0', 0, 0, 0.18, { r: 0.6 });
 
+  await breathe();
   /* fascia with the carved name */
   k.add(box(8.66, 0.8, 0.26, 0.015), GREEN, 0, 3.06, Z - 0.02, paint); k.add(slab(8.4, 0.62, 0.015, 0.02, 0.006, 4), GREEN2, 0, 3.46, Z + 0.105, paint);
+  await breathe();
   for (const y of [3.17, 3.75]) k.add(raw(8.3, 0.014, 0.012), '#edbf62', 0, y - 0.007, Z + 0.13, gold); for (const x of [-4.15, 4.15]) k.add(raw(0.014, 0.58, 0.012), '#edbf62', x, 3.17, Z + 0.13, gold);
   sign(k, L, 'BOULANGERIE', 0.5, 0.055, 0, 3.285, Z + 0.12, '#f6c768', { track: 0.1, g: 0.1 });
   sign(k, L, 'PÂTISSERIE', 0.17, 0.03, -3.15, 3.4, Z + 0.12, '#f6c768', { track: 0.12, g: 0.1 }); sign(k, L, 'VIENNOISERIE', 0.17, 0.03, 3.12, 3.4, Z + 0.12, '#f6c768', { track: 0.1, g: 0.1 });
   k.add(box(8.8, 0.08, 0.42, 0.02), GREEN2, 0, 3.86, Z + 0.02, paint); k.add(box(8.95, 0.09, 0.56, 0.03), STONE, 0, 3.94, Z + 0.03, { k: K.stone });
+  await breathe();
   for (let i = 0; i < 44; i++) k.add(raw(0.09, 0.07, 0.09), GREEN, -4.2 + (i * 8.4) / 43, 3.8, Z + 0.17, paint);
   // Swan-neck lamps over the name
+  await breathe();
   for (const x of [-3.15, -1.1, 1.1, 3.12]) { k.add(tube([[0, 0, 0], [0, 0.2, 0.1], [0, 0.26, 0.32], [0, 0.14, 0.46]], 0.013, 18, 7), '#d9a64c', x, 3.92, Z + 0.24, gold); k.add(lathe([[0.02, 0.1], [0.05, 0.08], [0.1, 0], [0.095, 0], [0.04, 0.07], [0, 0.08]], 20), GREEN2, x, 3.97, Z + 0.71, { r: 0.35, rx: -0.45 }); k.add(ball(0.04, 12), '#ffd79a', x, 3.985, Z + 0.7, { g: 5 }); }
   // Lanterns by the door
+  await breathe();
   for (const s of [-1, 1]) { k.push(s * 1.05, 2.28, Z + 0.1); k.add(tube([[0, 0.2, 0], [0, 0.3, 0.1], [0, 0.26, 0.2], [0, 0.19, 0.2]], 0.012, 14, 7), '#d9a64c', 0, 0, 0, gold); k.add(lathe([[0, 0.2], [0.02, 0.19], [0.085, 0.13], [0.09, 0.12], [0, 0.12]], 6), IRON, 0, 0, 0.2, { r: 0.4, m: 0.6 }); k.add(lathe([[0, -0.09], [0.05, -0.09], [0.075, 0.12], [0, 0.12]], 6), '#ffd08a', 0, 0, 0.2, { g: 2.4 }); k.add(lathe([[0, -0.13], [0.02, -0.12], [0.055, -0.09], [0, -0.085]], 6), IRON, 0, 0, 0.2, { r: 0.4, m: 0.6 }); k.pop(); }
 
+  await breathe();
   /* ---------- the building above ---------- */
   const TOP = 10.2;
   k.add(raw(8.7, TOP - 4.02, 7), STONE, 0, 4.02, -3.5, { k: K.stone, r: 0.85, even: 1 });
   k.add(raw(0.36, 4, 6.8), STONE, -4.17, 0, -3.55, { k: K.stone, r: 0.85, even: 1 }); k.add(raw(0.36, 4, 6.8), STONE, 4.17, 0, -3.55, { k: K.stone, r: 0.85, even: 1 }); k.add(raw(8.7, 4, 0.2), STONE, 0, 0, -6.98, { k: K.stone, r: 0.85, even: 1 });
+  await breathe();
   for (const y of [6.95, 9.95]) { k.add(box(8.9, 0.13, 0.3, 0.02), '#f7e4cf', 0, y, 0.02, { r: 0.8 }); k.add(box(0.3, 0.13, 7.2, 0.02), '#f7e4cf', -4.37, y, -3.5, { r: 0.8 }); }
   k.add(box(9.1, 0.18, 0.55, 0.04), '#f7e4cf', 0, TOP - 0.02, 0.1, { r: 0.8 }); for (let i = 0; i < 24; i++) k.add(box(0.13, 0.2, 0.3, 0.02), '#ecd3b9', -4.25 + (i * 8.5) / 23, TOP - 0.22, 0.12, { r: 0.8 });
   const win = (x, y, h, lit, z = 0, ry = 0) => {
@@ -76,42 +88,59 @@ export function buildStreet(G, L) {
     const n = Math.round(w / 0.24); for (let i = 0; i <= n; i++) { const x = x0 + (w * i) / n; k.add(rod([x, y + 0.02, z], [x, y + 0.86, z], 0.009, 5), IRON, 0, 0, 0, { r: 0.4, m: 0.5 }); if (i < n) { const c = x + w / n / 2; k.add(torus(0.07, 0.008, TAU, 16, 5), IRON, c, y + 0.5, z, { r: 0.4, m: 0.5 }); k.add(torus(0.045, 0.007, TAU, 14, 5), IRON, c, y + 0.28, z, { r: 0.4, m: 0.5 }); k.add(torus(0.032, 0.007, TAU, 12, 5), IRON, c, y + 0.62, z, { r: 0.4, m: 0.5 }); } }
   };
   k.add(box(8.7, 0.13, 0.74, 0.03), '#f7e4cf', 0, 4.1, 0.36, { r: 0.8 }); rail(-4.28, 4.28, 4.22, 0.68); for (const x of [-4, -2, 0, 2, 4]) k.add(extrude(new THREE.Shape([[0, 0], [0.5, 0], [0.42, -0.08], [0.1, -0.2], [0, -0.3]].map((a) => new THREE.Vector2(...a))), 0.16, 0.012), '#ecd3b9', x + 0.08, 4.12, 0.04, { ry: -PI / 2, r: 0.8 });
+  await breathe();
   for (const x of X4) rail(x - 0.62, x + 0.62, 7.16, 0.16);
+  await breathe();
   for (const x of [-3.05, 1.02, 3.05]) flowers(k, x, 4.24, 0.52, 1.1); flowers(k, -1.02, 7.2, 0.24, 1.0);
   // Zinc roof, dormers and chimneys
   k.add(extrude(new THREE.Shape([[-3.5, 0], [3.5, 0], [2.9, 1.9], [2.2, 2.5], [-2.2, 2.5], [-2.9, 1.9]].map((a) => new THREE.Vector2(...a))), 8.6, 0.02), '#8d93ab', 4.3, TOP + 0.16, -3.5, { ry: -PI / 2, k: K.slate, r: 0.5, m: 0.15 });
+  await breathe();
   for (const x of [-2.6, 0, 2.6]) { k.push(x, TOP + 0.2, -0.35); k.add(raw(0.96, 1.4, 1.2), '#f7e4cf', 0, 0, -0.35, { r: 0.8 }); k.add(raw(0.66, 1.1, 0.04), x ? '#8d8fae' : '#ffc983', 0, 0.12, 0.26, { g: x ? 0 : 0.9, r: 0.2 }); k.add(raw(0.05, 1.1, 0.06), CREAM, 0, 0.12, 0.27); k.add(raw(0.66, 0.05, 0.06), CREAM, 0, 0.7, 0.27); k.add(cyl(0.6, 1.4, 0.6, 0.02, 30), '#8d93ab', 0, 1.36, -1.05, { rx: PI / 2, s: [1, 1, 0.42], r: 0.45, m: 0.2 }); k.pop(); }
+  await breathe();
   for (const [x, z] of [[-3.7, -2.6], [3.6, -2.2]]) { k.add(box(0.7, 3.4, 1.7, 0.03), '#e5bfa6', x, TOP + 0.2, z, { k: K.stone }); for (let i = 0; i < 4; i++) k.add(cyl(0.11, 0.4, 0.09), '#cf7c58', x, TOP + 3.6, z - 0.6 + i * 0.4, { r: 0.8 }); }
 
+  await breathe();
   /* hanging golden croissant */
+  await breathe();
   k.push(-4.32, 0, 0.34); k.add(rod([0, 3.0, 0], [-0.95, 3.0, 0], 0.018, 7), IRON, 0, 0, 0, { r: 0.4, m: 0.6 }); k.add(tube([[0, 2.55, 0], [-0.3, 2.66, 0], [-0.55, 2.9, 0], [-0.62, 3.0, 0]], 0.013, 18, 6), IRON, 0, 0, 0, { r: 0.4, m: 0.6 }); k.add(torus(0.1, 0.011, PI * 1.6, 22, 6), IRON, -0.2, 2.87, 0, { r: 0.4, m: 0.6 }); for (const x of [-0.42, -0.86]) k.add(rod([x, 3.0, 0], [x, 2.84, 0], 0.007, 5), IRON, 0, 0, 0, { r: 0.4, m: 0.6 }); k.pop();
   const gc = mesh(G.croissant, croissantMat({ light: '#ffe08e', mid: '#f2ab3e', dark: '#c4711f', scale: 0.7, coat: 1 })); gc.scale.setScalar(0.62); gc.position.set(-4.96, 2.52, 0.34); root.add(gc);
 
+  await breathe();
   /* ---------- on the pavement ---------- */
   topiary(k, -1.46, 0.56); topiary(k, 1.52, 0.52);
   // Blackboard
+  await breathe();
   k.push(2.12, 0, 1.25, -0.24); for (const s of [-1, 1]) { k.add(box(0.62, 1.0, 0.035, 0.01), '#a8693c', 0, 0.02, s * 0.13, { rx: -s * 0.13, k: K.wood, r: 0.7 }); } k.add(box(0.5, 0.76, 0.02, 0.006), '#2b3a3a', 0, 0.15, 0.137, { rx: -0.13, r: 0.9 }); k.pop();
   const chalk = canvasTex(300, 450, (g) => { g.fillStyle = '#fff4e4'; g.strokeStyle = '#ffc9d3'; g.textAlign = 'center'; g.font = '700 52px Fraunces, serif'; g.fillText('Bonjour !', 150, 80); g.lineWidth = 4; g.beginPath(); g.moveTo(60, 108); g.quadraticCurveTo(150, 124, 240, 106); g.stroke(); g.font = '600 38px Fraunces, serif'; g.fillStyle = '#ffdca0'; g.fillText('Croissant', 150, 185); g.fillText('Tradition', 150, 245); g.fillText('Flan', 150, 305); g.fillStyle = '#ffc9d3'; g.font = '700 34px Nunito, sans-serif'; g.fillText('tout chaud', 150, 385); });
   document.fonts?.ready.then(() => Promise.all(['700 52px Fraunces', '600 38px Fraunces', '700 34px Nunito'].map((f) => document.fonts.load(f)))).then(() => chalk.paint());
   const ch = mesh(new THREE.PlaneGeometry(0.48, 0.72), std({ map: chalk, transparent: true, roughness: 0.95, depthWrite: false }), false); const cg = new THREE.Group(); cg.position.set(2.12, 0, 1.25); cg.rotation.y = -0.24; ch.position.set(0, 0.55, 0.103); ch.rotation.x = -0.13; cg.add(ch); root.add(cg);
   // Café table, a chair, and a rattan bench wide enough for Gustave
   rattanBench(k, SEAT.x, SEAT.z, SEAT.ry);
+  await breathe();
   k.push(TABLE.x, 0, TABLE.z, 0.3); k.add(cyl(0.36, 0.035, 0.36, 0.012, 40), '#f7ece2', 0, 0.74, 0, { r: 0.25 }); k.add(torus(0.36, 0.014, TAU, 50, 8), '#d9a64c', 0, 0.757, 0, { ...gold, rx: PI / 2 }); k.add(cyl(0.026, 0.74), IRON, 0, 0, 0, { r: 0.4, m: 0.6 }); for (let i = 0; i < 3; i++) k.add(tube([[0, 0.16, 0], [0.12, 0.1, 0], [0.26, 0.015, 0]], 0.017, 10, 6), IRON, 0, 0, 0, { ry: (i * TAU) / 3, r: 0.4, m: 0.6 });
   k.add(lathe([[0, 0], [0.1, 0], [0.165, 0.018], [0.16, 0.022], [0.1, 0.008], [0, 0.008]], 40), CREAM, 0, 0.777, 0, { r: 0.2 });
+  await breathe();
   for (const [x, z, r] of [[0.68, -0.05, -PI / 2 + 0.2]]) { k.push(x, 0, z, r); const c = '#c98a4a', o = { r: 0.55 }; k.add(cyl(0.21, 0.03, 0.21, 0.012, 30), PINK, 0, 0.45, 0, { k: K.wicker, r: 0.8 }); for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) k.add(rod([a * 0.15, 0.45, b * 0.14], [a * 0.19, 0.01, b * 0.19], 0.014, 6), c, 0, 0, 0, o); k.add(tube([[-0.18, 0.46, -0.15], [-0.2, 0.75, -0.2], [-0.14, 0.92, -0.22], [0, 0.96, -0.23], [0.14, 0.92, -0.22], [0.2, 0.75, -0.2], [0.18, 0.46, -0.15]], 0.015, 34, 7), c, 0, 0, 0, o); k.add(slab(0.32, 0.3, 0.12, 0.02, 0.008, 10), PINK, 0, 0.74, -0.21, { rx: -0.1, k: K.wicker, r: 0.8 }); k.pop(); } k.pop();
   bicycle(k, 3.35, 0.72);
   tree(k, 7.9, 2.6, 1.1, '#93bf78'); lamppost(k, 5.35, 2.9);
 
+  await breathe();
   /* The other buildings are drawings: sketch.js. Here, just the trees and lamps of the square */
+  await breathe();
   for (const [x, z] of [[-15.5, -26.5], [-19.4, -27], [-23.3, -26], [-27.4, -24.5]]) tree(far, x, z, 1.25, '#b9cf9c');
   lamppost(far, -13.4, -25.5); lamppost(far, -21.5, -25.5);
 
+  await breathe();
   const main = k.mesh(M), back = far.mesh(M, false); root.add(main, back);
+  await breathe();
   const panes = gl.mesh(glass()); panes.castShadow = false; panes.renderOrder = 4; root.add(panes);
 
+  await breathe();
   /* bread in the bicycle basket */
+  await breathe();
   root.add(many(baguette({ seed: 3 }), baguetteMat({ flour: 0.4 }), [[-0.05, 0.02, -0.08, 0.05, 1.3], [0.06, -0.04, 0.1, -0.06, 1.9], [0.0, 0.07, 0.0, 0.11, 1.6]].map(([x, z, X, Z, r]) => lean([3.98 + x, 0.82, 0.72 + z], [3.98 + X, 1.1, 0.72 + Z], r, 1, 0.7))));
 
+  await breathe();
   /* door leaves, hinged on each side */
   const leaves = [-1, 1].map((s) => {
     const g = new THREE.Group(), d = new Kit(), w = DOOR.w - 0.01, h = DOOR.h - 0.05; g.position.set(s * DOOR.w, 0.05, DOOR.z); const X = -s * w / 2;

@@ -1,5 +1,5 @@
 // "Follow the crumbs": one continuous shot from the street to the counter, driven by scroll.
-import { THREE, V3, V2, canvas, finM, PI, TAU, cl, mix, seg, ss, sseg, back, rnd, col, Q, DEV, LITE, reduce, renderer, scene, camera, view, draw, resize, setLevel, shadowLights, shadowSize, canvasTex } from './core.js';
+import { THREE, V3, V2, canvas, finM, PI, TAU, cl, mix, seg, ss, sseg, back, rnd, col, Q, DEV, LITE, reduce, renderer, scene, camera, view, draw, resize, setLevel, shadowLights, shadowSize, canvasTex, breathe } from './core.js';
 import { loadModels, crustMat } from './bread.js';
 import { Miette, Gustave, macaron } from './characters.js';
 import { studio } from './light.js';
@@ -20,24 +20,14 @@ const STORES = { 'App Store': '', 'Google Play': '' };
 for (const [name, url] of Object.entries(STORES)) if (url) { const box = document.getElementById('stores'), a = Object.assign(document.createElement('a'), { className: 'store', href: url, textContent: name }); box.querySelector('.pill')?.remove(); box.insertBefore(a, document.getElementById('again')); const cta = document.getElementById('cta'); delete cta.dataset.t; cta.textContent = name; cta.href = url; }
 
 /* ---------- language ---------- */
-let lang = 'en', shotImg = null, noteDrawn = -1, terrace = null, classes = [], total = 225;
+let lang = 'en', shotImg = null, noteDrawn = -1, terrace = null, total = 225;
 const sel = document.getElementById('lang');
 function setLang(l) {
-  lang = l; write(l, total); terrace?.paint(T[l]); showClasses(); try { localStorage.setItem('lang', l); } catch {}
+  lang = l; write(l, total); terrace?.paint(T[l]); try { localStorage.setItem('lang', l); } catch {}
   if (window.__ready) phoneMap();
 }
 /** The app's map on the phones, in the reader's language: only once the page is up. */
 function phoneMap() { const l = lang, im = new Image(); im.onload = () => { if (lang === l) { shotImg = im; noteDrawn = -1; } }; im.src = `/img/map-${l}.webp`; }
-/** The three best croissant classes, those given in the reader's language first, as in the app. */
-const GYG = { fr: 'fr-fr/', es: 'es-es/', de: 'de-de/', it: 'it-it/', pt: 'pt-pt/', zh: 'zh-cn/', ja: 'ja-jp/' };
-function showClasses() {
-  const top = [...classes].sort((a, z) => z.languages.includes(lang) - a.languages.includes(lang) || z.score - a.score).slice(0, 3), num = (n, d = 0) => n.toLocaleString(document.documentElement.lang, { minimumFractionDigits: d });
-  document.getElementById('classes').replaceChildren(...top.map((c) => {
-    const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), i = document.createElement('i'); a.href = c.provider === 'GetYourGuide' ? c.url.replace('getyourguide.com/', `getyourguide.com/${GYG[lang] ?? ''}`) : c.url; a.target = '_blank'; a.rel = 'sponsored noopener';
-    b.textContent = c.titles[lang] ?? c.title; i.textContent = [`★ ${num(c.rating, 1)} (${num(c.reviews)})`, c.hours && T[lang].hrs.replace('{h}', num(c.hours)), c.provider].filter(Boolean).join(' · '); const go = document.createElement('span'); go.textContent = T[lang].book; a.append(b, i, go); li.append(a); return li;
-  }));
-}
-fetch('/models/classes.json').then((r) => r.json()).then((c) => { classes = c; showClasses(); }).catch(() => {});
 setLang(first);
 sel.onchange = () => setLang(sel.value);
 
@@ -71,9 +61,10 @@ const marks = [], mark = (n) => marks.push(`${n} ${Math.round(performance.now())
 const json = (f) => fetch(`/models/${f}.json`).then((r) => r.json()), [G, L, MAP] = await Promise.all([loadModels(), json('letters'), json('paris')]);
 mark('models');
 const PW = 440, PH = 956, screenTex = canvasTex(PW, PH, (g) => { g.fillStyle = '#fff8f1'; g.fillRect(0, 0, PW, PH); });
-const street = buildStreet(G, L); mark('street'); const shop = buildShop(G, L); mark('shop'); const bake = buildBakehouse(G); terrace = buildTerrace(screenTex); mark('bakehouse'); const roofs = buildRoofs(), sketch = buildSketch(); mark('sketch'); scene.add(street.root, shop.root, bake.root, terrace.rig, roofs.root, sketch.street, sketch.roofs);
-const paris = buildParis(MAP, screenTex); total = paris.count; setLang(lang); scene.add(paris.root); mark('paris');
-const miette = new Miette(G), gustave = new Gustave(G, screenTex); scene.add(miette.root, gustave.root);
+const street = await buildStreet(G, L); mark('street'); await breathe(); const shop = await buildShop(G, L); mark('shop'); await breathe(); const bake = await buildBakehouse(G); await breathe(); terrace = buildTerrace(screenTex); mark('bakehouse'); await breathe();
+const roofs = buildRoofs(); await breathe(); const sketch = await buildSketch(); mark('sketch'); await breathe(); scene.add(street.root, shop.root, bake.root, terrace.rig, roofs.root, sketch.street, sketch.roofs);
+const paris = await buildParis(MAP, screenTex); total = paris.count; setLang(lang); scene.add(paris.root); mark('paris'); await breathe();
+const miette = new Miette(G); await breathe(); const gustave = new Gustave(G, screenTex); await breathe(); scene.add(miette.root, gustave.root);
 const sweet = macaron(); sweet.scale.setScalar(0.09); sweet.visible = false; miette.body.add(sweet);
 
 /** The app's own map on Gustave's phone, and the alert sliding in. */
@@ -418,6 +409,9 @@ const meter = Q.has('medir') ? (() => {
 })() : null;
 resize(); if (DEV) window.__dbg = { scene, camera, renderer, KF, update, frame, view, setLevel, sun, key, hemi, lamp, front, street, shop, bake, paris, terrace, miette, gustave, get P() { return P; } };
 try {
-  mark('scene'); await renderer.compileAsync(scene, camera); mark('compiled'); frame(P, 0); mark('first');
+  mark('scene');
+  // One material at a time, with a pause in between; the last call only waits for the graphics card.
+  { const all = [], seen = new Set(); scene.traverse((o) => { if (o.material) all.push(o); }); for (const o of all) { const id = [[o.material].flat().map((m) => m.id), o.castShadow, o.receiveShadow, o.isInstancedMesh, !!o.instanceColor, Object.keys(o.geometry.attributes)].join(); if (seen.has(id)) continue; seen.add(id); renderer.compile(o, camera, scene); await breathe(); } }
+  await renderer.compileAsync(scene, camera); await breathe(); mark('compiled'); frame(P, 0); mark('first');
   if (DEV) window.__marks = marks; window.__ready = 1; document.body.classList.remove('nogl'); document.body.classList.add('up'); phoneMap(); base = await pace; requestAnimationFrame(loop);
 } catch (e) { document.body.classList.add('nogl'); console.error(e); }
