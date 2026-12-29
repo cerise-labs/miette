@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://parisbakerymap.com/sitemap.xml

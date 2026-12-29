@@ -4,7 +4,7 @@ import { unpack } from './unpack.js';
 
 /** Reads the file written by scripts/landing/bake-models.mjs. */
 export async function loadModels() {
-  const b = new Uint8Array(await (await fetch(`models/figures${LITE ? '-lite' : ''}.bin`)).arrayBuffer()), len = new DataView(b.buffer).getUint32(0, true), out = {};
+  const b = new Uint8Array(await (await fetch(`/models/figures${LITE ? '-lite' : ''}.bin`)).arrayBuffer()), len = new DataView(b.buffer).getUint32(0, true), out = {};
   for (const [name, h] of Object.entries(JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + len))))) { const g = (out[name] = unpack(h, b, 4 + len + h.start)); g.userData = { pivot: new V3(...h.pivot), at: h.at && new V3(...h.at) }; }
   return out;
 }

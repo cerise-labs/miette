@@ -63,6 +63,7 @@ body:not(.in) .c12::before, body:not(.in) .c13::before { content: ""; position: 
 .acts .pill, .acts .store { background: var(--ink); color: var(--cream); text-decoration: none; }
 .acts button { border: 0; background: none; color: inherit; cursor: pointer; padding-inline: 14px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .fine { margin-top: 26px; } .chap .fine p { margin: 0 0 5px; max-width: 62ch; font-size: 12.5px; font-weight: 500; line-height: 1.45; } .chap .fine p:first-child { font-size: 14.5px; font-weight: 700; margin-bottom: 9px; }
+.guides { margin-top: 18px; font-size: 14.5px; font-weight: 700; line-height: 1.7; max-width: 62ch; } .guides a { pointer-events: auto; color: inherit; text-underline-offset: 4px; white-space: nowrap; }
 .fine a { pointer-events: auto; color: inherit; text-underline-offset: 4px; }
 
 /* Croissant classes */

@@ -27,7 +27,7 @@ function setLang(l) {
   if (window.__ready) phoneMap();
 }
 /** The app's map on the phones, in the reader's language: only once the page is up. */
-function phoneMap() { const l = lang, im = new Image(); im.onload = () => { if (lang === l) { shotImg = im; noteDrawn = -1; } }; im.src = `img/map-${l}.webp`; }
+function phoneMap() { const l = lang, im = new Image(); im.onload = () => { if (lang === l) { shotImg = im; noteDrawn = -1; } }; im.src = `/img/map-${l}.webp`; }
 /** The three best croissant classes, those given in the reader's language first, as in the app. */
 const GYG = { fr: 'fr-fr/', es: 'es-es/', de: 'de-de/', it: 'it-it/', pt: 'pt-pt/', zh: 'zh-cn/', ja: 'ja-jp/' };
 function showClasses() {
@@ -37,7 +37,7 @@ function showClasses() {
     b.textContent = c.titles[lang] ?? c.title; i.textContent = [`★ ${num(c.rating, 1)} (${num(c.reviews)})`, c.hours && T[lang].hrs.replace('{h}', num(c.hours)), c.provider].filter(Boolean).join(' · '); const go = document.createElement('span'); go.textContent = T[lang].book; a.append(b, i, go); li.append(a); return li;
   }));
 }
-fetch('models/classes.json').then((r) => r.json()).then((c) => { classes = c; showClasses(); }).catch(() => {});
+fetch('/models/classes.json').then((r) => r.json()).then((c) => { classes = c; showClasses(); }).catch(() => {});
 setLang(first);
 sel.onchange = () => setLang(sel.value);
 
@@ -68,7 +68,7 @@ lamp.position.set(-0.2, 2.35, -3.55); front.position.set(0, 2.5, -1.1); scene.ad
 
 /* ---------- world ---------- */
 const marks = [], mark = (n) => marks.push(`${n} ${Math.round(performance.now())}`);
-const json = (f) => fetch(`models/${f}.json`).then((r) => r.json()), [G, L, MAP] = await Promise.all([loadModels(), json('letters'), json('paris')]);
+const json = (f) => fetch(`/models/${f}.json`).then((r) => r.json()), [G, L, MAP] = await Promise.all([loadModels(), json('letters'), json('paris')]);
 mark('models');
 const PW = 440, PH = 956, screenTex = canvasTex(PW, PH, (g) => { g.fillStyle = '#fff8f1'; g.fillRect(0, 0, PW, PH); });
 const street = buildStreet(G, L); mark('street'); const shop = buildShop(G, L); mark('shop'); const bake = buildBakehouse(G); terrace = buildTerrace(screenTex); mark('bakehouse'); const roofs = buildRoofs(), sketch = buildSketch(); mark('sketch'); scene.add(street.root, shop.root, bake.root, terrace.rig, roofs.root, sketch.street, sketch.roofs);
@@ -88,7 +88,7 @@ function paintPhone(n) {
     g.fillStyle = '#4a1f24'; fit(t.near, `700 $px ${B}`, w - 134, 27); g.fillText(t.near, x + 116, y + 87); g.fillStyle = '#b8791c'; fit(`🥇 ${t.award}`, `800 $px ${B}`, w - 134, 24); g.fillText(`🥇 ${t.award}`, x + 116, y + 121);
   });
 }
-const icon = new Image(); icon.onload = () => (noteDrawn = -1); icon.src = 'img/icon.jpg';
+const icon = new Image(); icon.onload = () => (noteDrawn = -1); icon.src = '/img/icon.jpg';
 Promise.all(['800 30px Nunito', '500 30px Nunito', '700 60px Fraunces'].map((f) => document.fonts.load(f))).then(() => { noteDrawn = -1; terrace?.paint(T[lang]); });
 
 /* ---------- crumbs ---------- */
