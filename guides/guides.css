@@ -154,3 +154,9 @@ footer .langs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 16px;
 /* Gluten-free page */
 .after { margin-top: 32px; }
 .card p + p { margin-top: 8px; }
+
+/* Bakeries near the sights */
+.near td:first-child { font: inherit; width: 52%; }
+.near td:nth-child(2) { font-weight: 500; }
+.near td:last-child { white-space: nowrap; text-align: right; }
+.near th:last-child { text-align: right; }
