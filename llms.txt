@@ -1,0 +1,45 @@
+# Paris Bakery Map
+
+> Every award-winning bakery on one map. Free, no account, no banners. An app by Cerise Labs (https://ceriselabs.app/), coming soon to iPhone and Android. This website publishes the official results of the Paris bakery contests, with addresses.
+
+- Compiled by Cerise Labs from the official results of each contest. Data updated on 2026-12-29.
+- Paris Bakery Map is an independent app, not affiliated with the City of Paris, the contest organisers or the bakeries.
+- Prizes reward one edition of a contest: bakeries can change hands or close since then.
+
+## Rankings
+
+- [Best baguette in Paris](https://parisbakerymap.com/best-baguette-paris/): In 2026, first prize went to Fournil Didot, 103 rue Didot, 75014 Paris.
+- [Best croissant in Greater Paris](https://parisbakerymap.com/best-croissant-paris/): In 2026, first prize went to Boulangerie du Sentier, 47 rue du Caire, 75002 Paris.
+- [Best galette des rois in Greater Paris](https://parisbakerymap.com/best-galette-des-rois-paris/): In 2027, first prize went to Alexine Faubourg Saint-Denis, 15 rue du Faubourg Saint-Denis, 75010 Paris.
+- [Best flan in Greater Paris](https://parisbakerymap.com/best-flan-paris/): In 2026, first prize went to Sweet Lab, 75 rue de Bezons, 92400 Courbevoie.
+- [Best pastry shop in Greater Paris](https://parisbakerymap.com/best-patisserie-paris/): In 2026, first prize went to Boulangerie Lorette, 2 rue de la Butte aux Cailles, 75013 Paris.
+
+## Guides
+
+- [Award-winning bakeries near the sights of Paris](https://parisbakerymap.com/best-bakeries-near-eiffel-tower-louvre-paris/): The closest contest-winning bakeries to 12 sights in Paris, with address, distance and prizes. From official results only.
+- [Gluten-free bakeries in Paris](https://parisbakerymap.com/gluten-free-bakeries-paris/): checked on each bakery's own website on 2026-12-29. Not a ranking.
+
+## By arrondissement
+
+- [Award-winning bakeries in Paris 5](https://parisbakerymap.com/best-bakeries-paris-5/)
+- [Award-winning bakeries in Paris 6](https://parisbakerymap.com/best-bakeries-paris-6/)
+- [Award-winning bakeries in Paris 7](https://parisbakerymap.com/best-bakeries-paris-7/)
+- [Award-winning bakeries in Paris 9](https://parisbakerymap.com/best-bakeries-paris-9/)
+- [Award-winning bakeries in Paris 10](https://parisbakerymap.com/best-bakeries-paris-10/)
+- [Award-winning bakeries in Paris 11](https://parisbakerymap.com/best-bakeries-paris-11/)
+- [Award-winning bakeries in Paris 12](https://parisbakerymap.com/best-bakeries-paris-12/)
+- [Award-winning bakeries in Paris 13](https://parisbakerymap.com/best-bakeries-paris-13/)
+- [Award-winning bakeries in Paris 14](https://parisbakerymap.com/best-bakeries-paris-14/)
+- [Award-winning bakeries in Paris 15](https://parisbakerymap.com/best-bakeries-paris-15/)
+- [Award-winning bakeries in Paris 17](https://parisbakerymap.com/best-bakeries-paris-17/)
+- [Award-winning bakeries in Paris 18](https://parisbakerymap.com/best-bakeries-paris-18/)
+
+## Other languages
+
+- [Français](https://parisbakerymap.com/fr/)
+- [Español](https://parisbakerymap.com/es/)
+- [Deutsch](https://parisbakerymap.com/de/)
+- [Italiano](https://parisbakerymap.com/it/)
+- [Português](https://parisbakerymap.com/pt/)
+- [简体中文](https://parisbakerymap.com/zh/)
+- [日本語](https://parisbakerymap.com/ja/)
