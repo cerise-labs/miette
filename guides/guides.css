@@ -160,3 +160,25 @@ footer .langs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 16px;
 .near td:nth-child(2) { font-weight: 500; }
 .near td:last-child { white-space: nowrap; text-align: right; }
 .near th:last-child { text-align: right; }
+/* Most awarded bakeries */
+.most td:nth-child(2) { font-weight: 500; }
+/* On a phone the places go under the bakery */
+@media (max-width: 760px) {
+  .stack thead { display: none; }
+  .stack tr { display: grid; grid-template-columns: 2.4em 1fr; border-bottom: 1px solid var(--border); }
+  .stack tr:last-child { border-bottom: 0; }
+  .stack td { border-bottom: 0; }
+  .stack td:first-child { width: auto; font-size: 1.4rem; line-height: 1.2; }
+  .stack td:nth-child(3) { grid-column: 2; padding-top: 0; }
+}
+/* Contest dates and press page */
+.dates td:first-child { font: inherit; font-weight: 700; width: 46%; }
+.dates td:nth-child(2) { font-weight: 500; }
+.facts th { width: 9em; }
+.facts td:nth-child(2) { font-weight: 500; }
+.kit { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 20px; }
+.kit figure { margin: 0; }
+.kit figure:first-child { grid-column: 1 / -1; }
+.kit img { width: 100%; height: 320px; object-fit: contain; }
+.kit figure:first-child img { height: auto; border-radius: 16px; }
+@media (max-width: 760px) { .facts th { width: 6.5em; } .kit img { height: 200px; } }

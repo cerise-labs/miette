@@ -16,7 +16,10 @@
 
 ## Guides
 
+- [The most awarded bakeries in Paris](https://parisbakerymap.com/most-awarded-bakeries-paris/): Aux Délices de Glacière, 90 boulevard Auguste Blanqui, 75013 Paris, has the most results: 9 top-10 places in the official contests published here. This is a count of results, not a list of the best bakeries.
 - [Award-winning bakeries near the sights of Paris](https://parisbakerymap.com/best-bakeries-near-eiffel-tower-louvre-paris/): The closest contest-winning bakeries to 12 sights in Paris, with address, distance and prizes. From official results only.
+- [Paris bakery contests in 2027: the dates](https://parisbakerymap.com/paris-bakery-contests-2027/): The 2027 contest for the best baguette in Paris is announced for Wednesday, 24 March 2027. These dates come from the agenda of the Greater Paris bakers’ union (Syndicat des Boulangers du Grand Paris). They can change.
+- [Press kit](https://parisbakerymap.com/press/): For journalists and bloggers: what Paris Bakery Map is, figures on the Paris bakery contests you can quote, logo, images and contact.
 - [Gluten-free bakeries in Paris](https://parisbakerymap.com/gluten-free-bakeries-paris/): checked on each bakery's own website on 2026-12-29. Not a ranking.
 
 ## By arrondissement
